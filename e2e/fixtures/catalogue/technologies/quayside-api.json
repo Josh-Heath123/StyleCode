@@ -1,0 +1,14 @@
+{
+  "id": "quayside-api",
+  "name": "Quayside API",
+  "parts": ["back-end"],
+  "about": "A made-up back-end framework for the browser tests.",
+  "sources": {
+    "docs": { "title": "Quayside docs", "publisher": "Quayside project", "url": "https://example.org/quayside/docs" }
+  },
+  "facts": [
+    { "kind": "licence", "value": "MIT", "sources": ["docs"], "checkedOn": "2026-11-20" },
+    { "kind": "languages", "value": ["typescript", "javascript"], "sources": ["docs"], "checkedOn": "2026-11-20" },
+    { "kind": "requires", "value": [{ "technology": "harbour-cloud" }], "sources": ["docs"], "checkedOn": "2026-11-20" }
+  ]
+}

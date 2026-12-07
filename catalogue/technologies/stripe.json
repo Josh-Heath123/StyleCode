@@ -1,0 +1,123 @@
+{
+  "id": "stripe",
+  "name": "Stripe",
+  "parts": ["payments"],
+  "about": "A hosted payments platform for accepting online and in-person payments through an API.",
+  "sources": {
+    "global": {
+      "title": "Stripe global availability",
+      "publisher": "Stripe",
+      "url": "https://stripe.com/global"
+    },
+    "libraries": {
+      "title": "Stripe SDKs",
+      "publisher": "Stripe",
+      "url": "https://docs.stripe.com/libraries"
+    },
+    "security": {
+      "title": "Security at Stripe",
+      "publisher": "Stripe",
+      "url": "https://docs.stripe.com/security"
+    },
+    "api": {
+      "title": "API Reference",
+      "publisher": "Stripe",
+      "url": "https://docs.stripe.com/api"
+    },
+    "pricing": {
+      "title": "Pricing & Fees",
+      "publisher": "Stripe",
+      "url": "https://stripe.com/pricing"
+    }
+  },
+  "facts": [
+    {
+      "kind": "available-in",
+      "value": {
+        "countries": [
+          "AU",
+          "AT",
+          "BE",
+          "BR",
+          "BG",
+          "CA",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
+          "DE",
+          "GI",
+          "GR",
+          "HK",
+          "HU",
+          "IN",
+          "ID",
+          "IE",
+          "IT",
+          "JP",
+          "LV",
+          "LI",
+          "LT",
+          "LU",
+          "MY",
+          "MT",
+          "MX",
+          "NL",
+          "NZ",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "SG",
+          "SK",
+          "SI",
+          "ES",
+          "SE",
+          "CH",
+          "TH",
+          "AE",
+          "GB",
+          "US"
+        ]
+      },
+      "sources": ["global"],
+      "checkedOn": "2026-12-07",
+      "note": "India and Indonesia are marked Preview. Five countries are marked Extended network and left out. Ghana, Kenya, Nigeria and South Africa link to Paystack, which serves them. Côte d'Ivoire also links to Paystack, but Paystack's own pages disagree on whether it serves it (see Paystack)."
+    },
+    {
+      "kind": "sdks",
+      "value": {
+        "languages": ["ruby", "python", "go", "java", "javascript", "php", "csharp", "swift"],
+        "httpsApi": true
+      },
+      "sources": ["libraries"],
+      "checkedOn": "2026-11-24",
+      "note": "Swift is from the iOS SDK page (docs.stripe.com/sdks/ios); the Android SDK page names no language, so kotlin is not listed."
+    },
+    {
+      "kind": "compliance",
+      "value": {
+        "held": ["pci-dss-l1-service-provider", "soc2-type2"],
+        "notHeld": []
+      },
+      "sources": ["security"],
+      "checkedOn": "2026-11-24",
+      "note": "SOC 2 Type II reports are produced yearly and given on request."
+    },
+    {
+      "kind": "managed-service",
+      "value": true,
+      "sources": ["api"],
+      "checkedOn": "2026-11-24"
+    },
+    {
+      "kind": "offering",
+      "value": "paid-service",
+      "sources": ["pricing"],
+      "checkedOn": "2026-11-24"
+    }
+  ]
+}

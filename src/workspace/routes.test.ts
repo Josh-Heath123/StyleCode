@@ -15,6 +15,8 @@ describe('hash routes', () => {
       { page: 'design', companyId: 'co_abc123', engagementId: 'en_def456', designId: 'de_mno345' },
       { page: 'design', companyId: 'co_abc123', engagementId: 'en_def456', designId: 'de_mno345', layerId: 'n_pqr678' },
       { page: 'settings' },
+      { page: 'technologies' },
+      { page: 'technologies', technologyId: 'amazon-ses' },
       { page: 'editor' },
     ];
     for (const route of routes) expect(parseRoute(routeHref(route))).toEqual(route);
@@ -47,5 +49,10 @@ describe('hash routes', () => {
       '#/c/co_1/e/en_1/record/f/fi_1/x',
     ])
       expect(parseRoute(hash)).toEqual({ page: 'clients' });
+  });
+
+  it('opens the technologies list for a technology id that isn’t valid', () => {
+    for (const hash of ['#/technologies/', '#/technologies/../x', '#/technologies/Amazon SES', '#/technologies/aws/more'])
+      expect(parseRoute(hash)).toEqual({ page: 'technologies' });
   });
 });

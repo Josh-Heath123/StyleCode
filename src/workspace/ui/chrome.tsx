@@ -44,13 +44,20 @@ export function Brand() {
  * controls on the right. Below it, while the data folder is in a cloud-synced
  * folder, the warning stays (ADR-0009).
  */
-export function WorkspaceHeader({ children }: { children?: ReactNode }) {
+export function WorkspaceHeader({
+  children,
+  current = 'workspace',
+}: {
+  children?: ReactNode;
+  /** The page's place in the top bar: a client's pages, or the technologies (Workspace Phase 5, decision 11). */
+  current?: 'workspace' | 'technologies';
+}) {
   const info = useWorkspaceInfo();
   return (
     <>
       <header className="topbar ws-top">
         <Brand />
-        <AppNav current="workspace" workspaceHref="#/" />
+        <AppNav current={current} workspaceHref="#/" />
         <div className="topbar-spacer" />
         {children}
         <a className="icon-button" href="#/settings" aria-label="Settings" data-tip="Settings" data-tip-side="left">

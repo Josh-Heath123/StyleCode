@@ -15,6 +15,8 @@ import { isValidId } from '../model/ids.ts';
  *   #/c/<company>/e/<engagement>/d/<design>   the editor on one of its designs (Phase 4, decision 8)
  *   #/c/<company>/e/<engagement>/d/<design>/l/<layer>   the same, with that layer selected and in view
  *   #/settings                          the consultant's settings
+ *   #/technologies                      the technology catalogue (Workspace Phase 5, decision 11)
+ *   #/technologies/<technology>         one technology's facts
  *   #/editor                            the design editor
  */
 export type Route =
@@ -26,13 +28,22 @@ export type Route =
   | { page: 'consent'; companyId: string; engagementId: string; sessionId: string }
   | { page: 'design'; companyId: string; engagementId: string; designId: string; layerId?: string }
   | { page: 'settings' }
+  | { page: 'technologies'; technologyId?: string }
   | { page: 'editor' };
+
+/** A technology's id, its catalogue file's name (src/catalogue/validate.ts). */
+const TECHNOLOGY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Reads a hash such as `#/c/co_123/e/en_456`. Anything unknown, or an id that isn't valid, is the clients list. */
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts.length === 1 && parts[0] === 'editor') return { page: 'editor' };
   if (parts.length === 1 && parts[0] === 'settings') return { page: 'settings' };
+  if (parts[0] === 'technologies') {
+    if (parts.length === 1) return { page: 'technologies' };
+    if (parts.length === 2 && TECHNOLOGY_ID.test(parts[1])) return { page: 'technologies', technologyId: parts[1] };
+    return { page: 'technologies' };
+  }
   const [c, companyId, e, engagementId, s, sessionId, sub, passageId, ...rest] = parts;
   if (c !== 'c' || !isValidId(companyId) || rest.length) return { page: 'clients' };
   if (e === undefined) return { page: 'company', companyId };
@@ -76,6 +87,8 @@ export function routeHref(route: Route): string {
       return `#/c/${route.companyId}/e/${route.engagementId}/d/${route.designId}${route.layerId ? `/l/${route.layerId}` : ''}`;
     case 'settings':
       return '#/settings';
+    case 'technologies':
+      return route.technologyId ? `#/technologies/${route.technologyId}` : '#/technologies';
     case 'editor':
       return '#/editor';
   }
