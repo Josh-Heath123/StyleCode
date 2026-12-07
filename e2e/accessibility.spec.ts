@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { CATALOGUE_TODAY, useFixtureCatalogue } from './catalogueFixture';
 import { findByName, selected, snapshot } from './helpers';
 
 /**
@@ -256,6 +257,27 @@ test.describe('the workspace pages', () => {
     await page.getByRole('link', { name }).click();
     await page.getByRole('button', { name: 'Delete client…' }).click();
     await scan(page, 'Delete client');
+  });
+
+  test('the Technologies page: the real list and a technology, and the fixture with facts to check again', async ({ page }) => {
+    await page.clock.setFixedTime(CATALOGUE_TODAY);
+    await page.goto('/#/technologies');
+    await expect(page.getByRole('heading', { level: 2, name: 'Integrations' })).toBeVisible();
+    await scan(page, 'The Technologies list');
+    await page.goto('/#/technologies/mongodb');
+    await page.getByText(/regions in \d+ countries/).click(); // the full list of regions, opened
+    await expect(page.getByText('South Africa:')).toBeVisible();
+    await scan(page, 'A technology, its regions open');
+
+    // The app keeps the catalogue it loaded, so the fixture needs a fresh page.
+    await useFixtureCatalogue(page);
+    await page.goto('about:blank');
+    await page.goto('/#/technologies');
+    await expect(page.getByRole('region', { name: 'To check again' }).getByRole('listitem')).toHaveCount(1);
+    await scan(page, 'The Technologies list, with a fact to check again');
+    await page.goto('/#/technologies/harbour-cloud');
+    await expect(page.getByText('Check again', { exact: true })).toBeVisible();
+    await scan(page, 'A technology with a fact to check again');
   });
 });
 

@@ -1,0 +1,38 @@
+{
+  "id": "harbour-cloud",
+  "name": "Harbour Cloud",
+  "parts": ["hosting"],
+  "about": "A made-up hosting provider for the browser tests.",
+  "sources": {
+    "regions": { "title": "Harbour Cloud regions", "publisher": "Harbour Cloud", "url": "https://example.org/harbour/regions" },
+    "trust": { "title": "Harbour Cloud trust centre", "publisher": "Harbour Cloud", "url": "https://example.org/harbour/trust" },
+    "pricing": { "title": "Harbour Cloud pricing", "publisher": "Harbour Cloud", "url": "https://example.org/harbour/pricing" }
+  },
+  "facts": [
+    {
+      "kind": "regions",
+      "value": [
+        { "country": "ZA", "region": "Cape Town" },
+        { "country": "NL", "region": "Amsterdam" }
+      ],
+      "sources": ["regions"],
+      "checkedOn": "2025-03-14",
+      "note": "Read long ago, so it is due to be checked again."
+    },
+    {
+      "kind": "available-in",
+      "value": { "everywhereExcept": ["DE"] },
+      "sources": ["regions"],
+      "checkedOn": "2026-11-20"
+    },
+    {
+      "kind": "compliance",
+      "value": { "held": ["iso-27001"], "notHeld": ["soc2-type2"] },
+      "sources": ["trust"],
+      "checkedOn": "2026-11-20",
+      "note": "The trust centre says it hasn't had a SOC 2 audit."
+    },
+    { "kind": "offering", "value": "paid-service", "sources": ["pricing"], "checkedOn": "2026-11-20" },
+    { "kind": "managed-service", "value": true, "sources": ["pricing", "trust"], "checkedOn": "2026-11-20" }
+  ]
+}

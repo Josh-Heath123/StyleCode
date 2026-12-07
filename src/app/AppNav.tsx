@@ -19,7 +19,7 @@ export function AppNav({
   current,
   workspaceHref,
 }: {
-  current: 'workspace' | 'editor';
+  current: 'workspace' | 'technologies' | 'editor';
   /** Where "Clients" leads (the last workspace page), or null when the workspace isn't available. */
   workspaceHref: string | null;
 }) {
@@ -28,6 +28,11 @@ export function AppNav({
       {workspaceHref !== null && (
         <a className="app-nav-link" href={workspaceHref} aria-current={current === 'workspace' ? 'page' : undefined}>
           <Icon name="people" size={14} /> Clients
+        </a>
+      )}
+      {workspaceHref !== null && (
+        <a className="app-nav-link" href="#/technologies" aria-current={current === 'technologies' ? 'page' : undefined}>
+          <Icon name="blocks" size={14} /> Technologies
         </a>
       )}
       <a className="app-nav-link" href="#/editor" aria-current={current === 'editor' ? 'page' : undefined}>

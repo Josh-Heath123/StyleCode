@@ -18,6 +18,7 @@ import { SessionPage } from './SessionPage';
 import { RecordPage } from './RecordPage';
 import { ConsentPage } from './consent/ConsentPage';
 import { SettingsPage } from './SettingsPage';
+import { TechnologiesPage } from './TechnologiesPage';
 import { DesignHost } from './designs/DesignHost';
 import { DesignEditorContext } from './designs/editorContext';
 import { leaveCompanyDesign, openDesign } from './designs/companyDesign';
@@ -76,7 +77,7 @@ export function Shell({ editor, assistant, session, initialCamera, info }: Shell
   }, [showEditor, session, editor]);
   // "Clients" in the editor goes back to the workspace page last open.
   const lastWorkspace = useRef('#/');
-  if (!showEditor && route.page !== 'design') lastWorkspace.current = routeHref(route);
+  if (!showEditor && route.page !== 'design' && route.page !== 'technologies') lastWorkspace.current = routeHref(route);
   // The editor is mounted only while it shows, so its shortcuts don't act on workspace pages.
   // When it comes back, it keeps the view it had.
   const editorShown = useRef(false);
@@ -86,8 +87,12 @@ export function Shell({ editor, assistant, session, initialCamera, info }: Shell
   // On a design's route the editor shows too: its title, and its own shortcuts.
   const editorShows = showEditor || route.page === 'design';
   useEffect(() => {
-    document.title = editorShows ? 'StyleCode' : 'StyleCode · Clients';
-  }, [editorShows]);
+    document.title = editorShows
+      ? 'StyleCode'
+      : route.page === 'technologies'
+        ? 'StyleCode · Technologies'
+        : 'StyleCode · Clients';
+  }, [editorShows, route.page]);
 
   // On client pages, ? opens the keyboard shortcuts (the editor has its own).
   const [shortcuts, setShortcuts] = useState(false);
@@ -201,6 +206,8 @@ function renderPage(route: Route): ReactNode {
       );
     case 'settings':
       return <SettingsPage />;
+    case 'technologies':
+      return <TechnologiesPage key={route.technologyId ?? ''} technologyId={route.technologyId ?? null} />;
     default:
       return <ClientsPage />;
   }

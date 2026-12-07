@@ -5144,3 +5144,128 @@ a.ws-badge.is-knowledge {
 .ws-in-designs a {
   color: var(--you);
 }
+
+/* The Technologies page (Workspace Phase 5, decision 11): the catalogue, read-only. */
+.tc-version {
+  margin: 4px 0 18px;
+}
+
+.tc-due {
+  margin-bottom: 8px;
+}
+
+.tc-due-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ws-badge.tc-due-badge {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid var(--warn-line);
+}
+
+.tc-search {
+  width: 200px;
+  padding: 5px 8px;
+}
+
+.tc-part + .tc-part {
+  margin-top: 14px;
+}
+
+.tc-part-title {
+  margin: 10px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ws-group > h2 + .tc-part > .ws-list {
+  margin-top: 10px;
+}
+
+.tc-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 860px;
+}
+
+.tc-fact {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.tc-fact.is-due {
+  border-color: var(--warn-line);
+}
+
+.tc-fact-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tc-fact-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tc-value {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.tc-value > .ws-help {
+  margin: 4px 0 0;
+}
+
+.tc-claims-title {
+  margin: 0;
+}
+
+.tc-claims,
+.tc-regions {
+  margin: 2px 0 6px;
+  padding-left: 20px;
+}
+
+.tc-country {
+  font-weight: 600;
+}
+
+.tc-more summary {
+  cursor: pointer;
+}
+
+.tc-note {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+}
+
+.tc-legal {
+  margin: 0 0 6px;
+}
+
+.tc-source {
+  margin: 0;
+  color: var(--text-subtle);
+}
+
+.ws-main .tc-source a,
+.ws-main .tc-due-list a,
+.ws-main .tc-value a {
+  color: var(--you);
+}

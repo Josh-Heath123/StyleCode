@@ -1,0 +1,6 @@
+{
+  "codes": ["DE", "IE", "NL", "ZA"],
+  "sources": [{ "title": "Test countries", "publisher": "StyleCode tests", "url": "https://example.org/countries" }],
+  "checkedOn": "2026-12-01",
+  "note": "A test fixture, not the real list of codes."
+}
