@@ -1,0 +1,173 @@
+StyleCode rules engine 1.0.0, catalogue version 1 of 2026-12-07
+
+## web-front-end
+fits       pwa
+  R-OFFLINE fits [yes] read: pwa.offline
+cant-tell  react
+  R-OFFLINE cant-tell missing: react.offline
+cant-tell  nextjs
+  R-OFFLINE cant-tell [partly] read: nextjs.offline
+cant-tell  vue
+  R-OFFLINE cant-tell missing: vue.offline
+cant-tell  angular
+  R-OFFLINE cant-tell [partly] read: angular.offline
+cant-tell  blazor
+  R-OFFLINE cant-tell [partly] read: blazor.offline
+cant-tell  aspnet-core
+  R-OFFLINE cant-tell missing: aspnet-core.offline
+cant-tell  django
+  R-OFFLINE cant-tell missing: django.offline
+cant-tell  laravel
+  R-OFFLINE cant-tell missing: laravel.offline
+
+## mobile-app
+fits       pwa
+  R-PLATFORMS fits [android] read: pwa.platforms
+  R-OFFLINE fits [yes] read: pwa.offline
+fits       android-native
+  R-PLATFORMS fits [android] read: android-native.platforms
+  R-OFFLINE fits [yes] read: android-native.offline
+fits       flutter
+  R-PLATFORMS fits [android] read: flutter.platforms
+  R-OFFLINE fits [yes] read: flutter.offline
+cant-tell  react-native
+  R-PLATFORMS cant-tell missing: react-native.platforms
+  R-OFFLINE cant-tell missing: react-native.offline
+cant-tell  dotnet-maui
+  R-PLATFORMS fits [android] read: dotnet-maui.platforms
+  R-OFFLINE cant-tell missing: dotnet-maui.offline
+doesnt-fit ios-native
+  R-PLATFORMS doesnt-fit [android] read: ios-native.platforms
+  R-OFFLINE fits [yes] read: ios-native.offline
+
+## back-end
+fits       nextjs
+  R-INTEGRATES-WITH fits [https-api] read: sage-accounting.sdks
+fits       express
+  R-INTEGRATES-WITH fits [https-api] read: sage-accounting.sdks
+fits       aspnet-core
+  R-INTEGRATES-WITH fits [https-api] read: sage-accounting.sdks
+fits       django
+  R-INTEGRATES-WITH fits [https-api] read: sage-accounting.sdks
+fits       laravel
+  R-INTEGRATES-WITH fits [https-api] read: sage-accounting.sdks
+fits       spring-boot
+  R-INTEGRATES-WITH fits [https-api] read: sage-accounting.sdks
+
+## database
+fits       postgresql
+  R-DATA-STAYS-IN fits (self) read: postgresql.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: postgresql.self-hostable
+fits       mysql
+  R-DATA-STAYS-IN fits (self) read: mysql.managed-service mysql.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: mysql.managed-service mysql.self-hostable
+fits       sql-server
+  R-DATA-STAYS-IN fits (self) read: sql-server.managed-service sql-server.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: sql-server.managed-service sql-server.self-hostable
+fits       mongodb
+  R-DATA-STAYS-IN fits (managed) [ZA:AWS af-south-1 (Cape Town, South Africa), ZA:Azure southafricanorth (Johannesburg, South Africa), ZA:Azure southafricawest (Cape Town, South Africa), ZA:Google Cloud africa-south1 (Johannesburg, South Africa)] read: mongodb.managed-service mongodb.self-hostable mongodb.regions
+  R-WORKS-IN fits (self) [ZA] read: mongodb.managed-service mongodb.self-hostable
+fits       supabase
+  R-DATA-STAYS-IN fits (self) read: supabase.managed-service supabase.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: supabase.managed-service supabase.self-hostable
+cant-tell  sqlite
+  R-DATA-STAYS-IN cant-tell missing: sqlite.managed-service sqlite.self-hostable
+  R-WORKS-IN cant-tell missing: sqlite.managed-service sqlite.self-hostable
+cant-tell  firebase
+  R-DATA-STAYS-IN fits (managed) [ZA:africa-south1 (Johannesburg)] read: firebase.managed-service firebase.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: firebase.managed-service missing: firebase.available-in
+
+## hosting
+cant-tell  azure
+  R-DATA-STAYS-IN fits (host) [ZA:South Africa North (Johannesburg)] read: azure.regions
+  R-WORKS-IN cant-tell (host) [ZA] missing: azure.available-in
+cant-tell  aws
+  R-DATA-STAYS-IN fits (host) [ZA:Africa (Cape Town)] read: aws.regions
+  R-WORKS-IN cant-tell (host) [ZA] missing: aws.available-in
+cant-tell  google-cloud
+  R-DATA-STAYS-IN fits (host) [ZA:africa-south1 (Johannesburg, South Africa)] read: google-cloud.regions
+  R-WORKS-IN cant-tell (host) [ZA] missing: google-cloud.available-in
+cant-tell  xneelo
+  R-DATA-STAYS-IN fits (host) [ZA:Samrand (Gauteng), ZA:Cape Town] read: xneelo.regions
+  R-WORKS-IN cant-tell (host) [ZA] missing: xneelo.available-in
+cant-tell  vercel
+  R-DATA-STAYS-IN fits (host) [ZA:cpt1 (Cape Town, South Africa)] read: vercel.regions
+  R-WORKS-IN cant-tell (host) [ZA] missing: vercel.available-in
+
+## authentication
+fits       supabase
+  R-DATA-STAYS-IN fits (self) read: supabase.managed-service supabase.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: supabase.managed-service supabase.self-hostable
+fits       keycloak
+  R-DATA-STAYS-IN fits (self) read: keycloak.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: keycloak.self-hostable
+cant-tell  firebase
+  R-DATA-STAYS-IN fits (managed) [ZA:africa-south1 (Johannesburg)] read: firebase.managed-service firebase.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: firebase.managed-service missing: firebase.available-in
+cant-tell  entra-id
+  R-DATA-STAYS-IN cant-tell (managed) read: entra-id.managed-service missing: entra-id.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: entra-id.managed-service missing: entra-id.available-in
+cant-tell  auth0
+  R-DATA-STAYS-IN cant-tell (managed) read: auth0.managed-service missing: auth0.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: auth0.managed-service missing: auth0.available-in
+
+## payments
+cant-tell  payfast
+  R-DATA-STAYS-IN cant-tell (managed) read: payfast.managed-service missing: payfast.regions
+  R-WORKS-IN fits (managed) [ZA] read: payfast.managed-service payfast.available-in
+cant-tell  yoco
+  R-DATA-STAYS-IN cant-tell (managed) read: yoco.managed-service missing: yoco.regions
+  R-WORKS-IN fits (managed) [ZA] read: yoco.managed-service yoco.available-in
+cant-tell  peach-payments
+  R-DATA-STAYS-IN cant-tell (managed) read: peach-payments.managed-service missing: peach-payments.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: peach-payments.managed-service missing: peach-payments.available-in
+cant-tell  paypal
+  R-DATA-STAYS-IN cant-tell (managed) read: paypal.managed-service missing: paypal.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: paypal.managed-service missing: paypal.available-in
+cant-tell  paystack
+  R-DATA-STAYS-IN cant-tell (managed) read: paystack.managed-service missing: paystack.regions
+  R-WORKS-IN fits (managed) [ZA] read: paystack.managed-service paystack.available-in
+doesnt-fit stripe
+  R-DATA-STAYS-IN cant-tell (managed) read: stripe.managed-service missing: stripe.regions
+  R-WORKS-IN doesnt-fit (managed) [ZA] read: stripe.managed-service stripe.available-in
+
+## accounting
+cant-tell  sage-accounting
+  R-DATA-STAYS-IN cant-tell (managed) read: sage-accounting.managed-service missing: sage-accounting.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: sage-accounting.managed-service missing: sage-accounting.available-in
+cant-tell  xero
+  R-DATA-STAYS-IN cant-tell (managed) read: xero.managed-service missing: xero.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: xero.managed-service missing: xero.available-in
+cant-tell  quickbooks-online
+  R-DATA-STAYS-IN cant-tell (managed) read: quickbooks-online.managed-service missing: quickbooks-online.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: quickbooks-online.managed-service missing: quickbooks-online.available-in
+
+## messaging
+cant-tell  whatsapp-cloud-api
+  R-DATA-STAYS-IN fits (managed) [ZA:South Africa (local storage)] read: whatsapp-cloud-api.managed-service whatsapp-cloud-api.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: whatsapp-cloud-api.managed-service missing: whatsapp-cloud-api.available-in
+doesnt-fit clickatell
+  R-DATA-STAYS-IN doesnt-fit (managed) [ZA] read: clickatell.managed-service clickatell.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: clickatell.managed-service missing: clickatell.available-in
+doesnt-fit twilio-messaging
+  R-DATA-STAYS-IN doesnt-fit (managed) [ZA] read: twilio-messaging.managed-service twilio-messaging.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: twilio-messaging.managed-service missing: twilio-messaging.available-in
+
+## email
+cant-tell  amazon-ses
+  R-DATA-STAYS-IN fits (managed) [ZA:Africa (Cape Town)] read: amazon-ses.managed-service amazon-ses.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: amazon-ses.managed-service missing: amazon-ses.available-in
+cant-tell  sendgrid
+  R-DATA-STAYS-IN cant-tell (managed) read: sendgrid.managed-service missing: sendgrid.regions
+  R-WORKS-IN cant-tell (managed) [ZA] read: sendgrid.managed-service missing: sendgrid.available-in
+
+## data-reporting
+fits       power-bi
+  R-DATA-STAYS-IN fits (managed) [ZA:South Africa North, ZA:South Africa West] read: power-bi.managed-service power-bi.self-hostable power-bi.regions
+  R-WORKS-IN fits (self) [ZA] read: power-bi.managed-service power-bi.self-hostable
+fits       metabase
+  R-DATA-STAYS-IN fits (self) read: metabase.managed-service metabase.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: metabase.managed-service metabase.self-hostable
+fits       superset
+  R-DATA-STAYS-IN fits (self) read: superset.self-hostable
+  R-WORKS-IN fits (self) [ZA] read: superset.self-hostable

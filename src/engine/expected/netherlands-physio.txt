@@ -1,0 +1,189 @@
+StyleCode rules engine 1.0.0, catalogue version 1 of 2026-12-07
+
+## web-front-end
+fits       vue
+  R-PLATFORMS fits [web] read: vue.platforms
+fits       angular
+  R-PLATFORMS fits [web] read: angular.platforms
+fits       pwa
+  R-PLATFORMS fits [web] read: pwa.platforms
+fits       aspnet-core
+  R-PLATFORMS fits [web] read: aspnet-core.platforms
+cant-tell  react
+  R-PLATFORMS cant-tell missing: react.platforms
+cant-tell  nextjs
+  R-PLATFORMS cant-tell missing: nextjs.platforms
+cant-tell  blazor
+  R-PLATFORMS cant-tell missing: blazor.platforms
+cant-tell  django
+  R-PLATFORMS cant-tell missing: django.platforms
+cant-tell  laravel
+  R-PLATFORMS cant-tell missing: laravel.platforms
+
+## mobile-app
+fits       pwa
+fits       android-native
+fits       ios-native
+fits       flutter
+fits       react-native
+fits       dotnet-maui
+
+## back-end
+fits       nextjs
+fits       express
+fits       aspnet-core
+fits       django
+fits       laravel
+fits       spring-boot
+
+## database
+fits       postgresql
+  R-DATA-STAYS-IN fits (self) read: postgresql.self-hostable
+  R-WORKS-IN fits (self) [NL] read: postgresql.self-hostable
+  R-COMPLIANCE fits (self) [iso-27001] read: postgresql.self-hostable
+fits       mysql
+  R-DATA-STAYS-IN fits (self) read: mysql.managed-service mysql.self-hostable
+  R-WORKS-IN fits (self) [NL] read: mysql.managed-service mysql.self-hostable
+  R-COMPLIANCE fits (self) [iso-27001] read: mysql.managed-service mysql.self-hostable
+fits       sql-server
+  R-DATA-STAYS-IN fits (self) read: sql-server.managed-service sql-server.self-hostable
+  R-WORKS-IN fits (self) [NL] read: sql-server.managed-service sql-server.self-hostable
+  R-COMPLIANCE fits (self) [iso-27001] read: sql-server.managed-service sql-server.self-hostable
+fits       mongodb
+  R-DATA-STAYS-IN fits (managed) [IE:AWS eu-west-1 (Ireland), DE:AWS eu-central-1 (Frankfurt, Germany), SE:AWS eu-north-1 (Stockholm, Sweden), FR:AWS eu-west-3 (Paris, France), IT:AWS eu-south-1 (Milan, Italy), ES:AWS eu-south-2 (Spain), IE:Azure northeurope (Ireland), NL:Azure westeurope (Netherlands), FR:Azure francecentral (Paris, France), FR:Azure francesouth (Marseille, France), IT:Azure italynorth (Milan, Italy), DE:Azure germanywestcentral (Frankfurt, Germany), DE:Azure germanynorth (Berlin, Germany), PL:Azure polandcentral (Warsaw, Poland), SE:Azure swedencentral (Gävle, Sweden), SE:Azure swedensouth (Staffanstorp, Sweden), ES:Azure spaincentral (Madrid, Spain), BE:Google Cloud europe-west1 (Belgium), FI:Google Cloud europe-north1 (Finland), DE:Google Cloud europe-west3 (Frankfurt, Germany), NL:Google Cloud europe-west4 (Netherlands), DE:Google Cloud europe-west10 (Berlin, Germany), PL:Google Cloud europe-central2 (Warsaw, Poland), IT:Google Cloud europe-west8 (Milan, Italy), FR:Google Cloud europe-west9 (Paris, France), IT:Google Cloud europe-west12 (Turin, Italy), ES:Google Cloud europe-southwest1 (Madrid, Spain)] read: mongodb.managed-service mongodb.self-hostable mongodb.regions
+  R-WORKS-IN fits (self) [NL] read: mongodb.managed-service mongodb.self-hostable
+  R-COMPLIANCE fits (managed) [iso-27001] read: mongodb.managed-service mongodb.self-hostable mongodb.compliance
+fits       supabase
+  R-DATA-STAYS-IN fits (managed) [IE:West EU (Ireland), FR:West EU (Paris), DE:Central EU (Frankfurt), SE:North EU (Stockholm)] read: supabase.managed-service supabase.self-hostable supabase.regions
+  R-WORKS-IN fits (self) [NL] read: supabase.managed-service supabase.self-hostable
+  R-COMPLIANCE fits (managed) [iso-27001] read: supabase.managed-service supabase.self-hostable supabase.compliance
+cant-tell  sqlite
+  R-DATA-STAYS-IN cant-tell missing: sqlite.managed-service sqlite.self-hostable
+  R-WORKS-IN cant-tell missing: sqlite.managed-service sqlite.self-hostable
+  R-COMPLIANCE cant-tell missing: sqlite.managed-service sqlite.self-hostable
+cant-tell  firebase
+  R-DATA-STAYS-IN fits (managed) [BE:europe-west1 (Belgium), NL:europe-west4 (Netherlands), IT:europe-west8 (Milan), ES:europe-southwest1 (Madrid), FR:europe-west9 (Paris), IT:europe-west12 (Turin), DE:europe-west10 (Berlin), DE:europe-west3 (Frankfurt), FI:europe-north1 (Finland), SE:europe-north2 (Stockholm), PL:europe-central2 (Warsaw)] read: firebase.managed-service firebase.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: firebase.managed-service missing: firebase.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: firebase.managed-service firebase.compliance
+
+## hosting
+cant-tell  azure
+  R-DATA-STAYS-IN fits (host) [AT:Austria East (Vienna), BE:Belgium Central (Brussels), DK:Denmark East (Copenhagen), FR:France Central (Paris), DE:Germany West Central (Frankfurt), IT:Italy North (Milan), IE:North Europe (Ireland), PL:Poland Central (Warsaw), ES:Spain Central (Madrid), SE:Sweden Central (Gävle), NL:West Europe (Netherlands)] read: azure.regions
+  R-WORKS-IN cant-tell (host) [NL] missing: azure.available-in
+  R-COMPLIANCE fits (host) [iso-27001] read: azure.compliance
+cant-tell  aws
+  R-DATA-STAYS-IN fits (host) [DE:Europe (Frankfurt), IE:Europe (Ireland), IT:Europe (Milan), FR:Europe (Paris), ES:Europe (Spain), SE:Europe (Stockholm)] read: aws.regions
+  R-WORKS-IN cant-tell (host) [NL] missing: aws.available-in
+  R-COMPLIANCE fits (host) [iso-27001] read: aws.compliance
+cant-tell  google-cloud
+  R-DATA-STAYS-IN fits (host) [PL:europe-central2 (Warsaw, Poland), FI:europe-north1 (Hamina, Finland), SE:europe-north2 (Stockholm, Sweden), ES:europe-southwest1 (Madrid, Spain), BE:europe-west1 (St. Ghislain, Belgium), DE:europe-west10 (Berlin, Germany), IT:europe-west12 (Turin, Italy), DE:europe-west3 (Frankfurt, Germany), NL:europe-west4 (Eemshaven, Netherlands), IT:europe-west8 (Milan, Italy), FR:europe-west9 (Paris, France)] read: google-cloud.regions
+  R-WORKS-IN cant-tell (host) [NL] missing: google-cloud.available-in
+  R-COMPLIANCE fits (host) [iso-27001] read: google-cloud.compliance
+cant-tell  vercel
+  R-DATA-STAYS-IN fits (host) [SE:arn1 (Stockholm, Sweden), FR:cdg1 (Paris, France), IE:dub1 (Dublin, Ireland), DE:fra1 (Frankfurt, Germany)] read: vercel.regions
+  R-WORKS-IN cant-tell (host) [NL] missing: vercel.available-in
+  R-COMPLIANCE fits (host) [iso-27001] read: vercel.compliance
+doesnt-fit xneelo
+  R-DATA-STAYS-IN fits (host) [DE:Germany] read: xneelo.regions
+  R-WORKS-IN cant-tell (host) [NL] missing: xneelo.available-in
+  R-COMPLIANCE doesnt-fit (host) [iso-27001] read: xneelo.compliance
+
+## authentication
+fits       supabase
+  R-DATA-STAYS-IN fits (managed) [IE:West EU (Ireland), FR:West EU (Paris), DE:Central EU (Frankfurt), SE:North EU (Stockholm)] read: supabase.managed-service supabase.self-hostable supabase.regions
+  R-WORKS-IN fits (self) [NL] read: supabase.managed-service supabase.self-hostable
+  R-COMPLIANCE fits (managed) [iso-27001] read: supabase.managed-service supabase.self-hostable supabase.compliance
+fits       keycloak
+  R-DATA-STAYS-IN fits (self) read: keycloak.self-hostable
+  R-WORKS-IN fits (self) [NL] read: keycloak.self-hostable
+  R-COMPLIANCE fits (self) [iso-27001] read: keycloak.self-hostable
+cant-tell  firebase
+  R-DATA-STAYS-IN fits (managed) [BE:europe-west1 (Belgium), NL:europe-west4 (Netherlands), IT:europe-west8 (Milan), ES:europe-southwest1 (Madrid), FR:europe-west9 (Paris), IT:europe-west12 (Turin), DE:europe-west10 (Berlin), DE:europe-west3 (Frankfurt), FI:europe-north1 (Finland), SE:europe-north2 (Stockholm), PL:europe-central2 (Warsaw)] read: firebase.managed-service firebase.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: firebase.managed-service missing: firebase.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: firebase.managed-service firebase.compliance
+cant-tell  entra-id
+  R-DATA-STAYS-IN cant-tell (managed) read: entra-id.managed-service missing: entra-id.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: entra-id.managed-service missing: entra-id.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: entra-id.managed-service entra-id.compliance
+cant-tell  auth0
+  R-DATA-STAYS-IN cant-tell (managed) read: auth0.managed-service missing: auth0.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: auth0.managed-service missing: auth0.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: auth0.managed-service auth0.compliance
+
+## payments
+cant-tell  peach-payments
+  R-DATA-STAYS-IN cant-tell (managed) read: peach-payments.managed-service missing: peach-payments.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: peach-payments.managed-service missing: peach-payments.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: peach-payments.managed-service missing: peach-payments.compliance
+cant-tell  stripe
+  R-DATA-STAYS-IN cant-tell (managed) read: stripe.managed-service missing: stripe.regions
+  R-WORKS-IN fits (managed) [NL] read: stripe.managed-service stripe.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: stripe.managed-service stripe.compliance
+cant-tell  paypal
+  R-DATA-STAYS-IN cant-tell (managed) read: paypal.managed-service missing: paypal.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: paypal.managed-service missing: paypal.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: paypal.managed-service missing: paypal.compliance
+doesnt-fit payfast
+  R-DATA-STAYS-IN cant-tell (managed) read: payfast.managed-service missing: payfast.regions
+  R-WORKS-IN doesnt-fit (managed) [NL] read: payfast.managed-service payfast.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: payfast.managed-service payfast.compliance
+doesnt-fit yoco
+  R-DATA-STAYS-IN cant-tell (managed) read: yoco.managed-service missing: yoco.regions
+  R-WORKS-IN doesnt-fit (managed) [NL] read: yoco.managed-service yoco.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: yoco.managed-service missing: yoco.compliance
+doesnt-fit paystack
+  R-DATA-STAYS-IN cant-tell (managed) read: paystack.managed-service missing: paystack.regions
+  R-WORKS-IN doesnt-fit (managed) [NL] read: paystack.managed-service paystack.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: paystack.managed-service paystack.compliance
+
+## accounting
+cant-tell  sage-accounting
+  R-DATA-STAYS-IN cant-tell (managed) read: sage-accounting.managed-service missing: sage-accounting.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: sage-accounting.managed-service missing: sage-accounting.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: sage-accounting.managed-service missing: sage-accounting.compliance
+cant-tell  xero
+  R-DATA-STAYS-IN cant-tell (managed) read: xero.managed-service missing: xero.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: xero.managed-service missing: xero.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: xero.managed-service xero.compliance
+cant-tell  quickbooks-online
+  R-DATA-STAYS-IN cant-tell (managed) read: quickbooks-online.managed-service missing: quickbooks-online.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: quickbooks-online.managed-service missing: quickbooks-online.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: quickbooks-online.managed-service missing: quickbooks-online.compliance
+
+## messaging
+cant-tell  whatsapp-cloud-api
+  R-DATA-STAYS-IN fits (managed) [DE:EU (Germany) (local storage)] read: whatsapp-cloud-api.managed-service whatsapp-cloud-api.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: whatsapp-cloud-api.managed-service missing: whatsapp-cloud-api.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: whatsapp-cloud-api.managed-service whatsapp-cloud-api.compliance
+cant-tell  clickatell
+  R-DATA-STAYS-IN fits (managed) [IE:AWS (Ireland)] read: clickatell.managed-service clickatell.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: clickatell.managed-service missing: clickatell.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: clickatell.managed-service clickatell.compliance
+cant-tell  twilio-messaging
+  R-DATA-STAYS-IN fits (managed) [IE:IE1 (Dublin)] read: twilio-messaging.managed-service twilio-messaging.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: twilio-messaging.managed-service missing: twilio-messaging.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: twilio-messaging.managed-service missing: twilio-messaging.compliance
+
+## email
+cant-tell  amazon-ses
+  R-DATA-STAYS-IN fits (managed) [DE:Europe (Frankfurt), IE:Europe (Ireland), IT:Europe (Milan), FR:Europe (Paris), ES:Europe (Spain), SE:Europe (Stockholm)] read: amazon-ses.managed-service amazon-ses.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: amazon-ses.managed-service missing: amazon-ses.available-in
+  R-COMPLIANCE fits (managed) [iso-27001] read: amazon-ses.managed-service amazon-ses.compliance
+cant-tell  sendgrid
+  R-DATA-STAYS-IN cant-tell (managed) read: sendgrid.managed-service missing: sendgrid.regions
+  R-WORKS-IN cant-tell (managed) [NL] read: sendgrid.managed-service missing: sendgrid.available-in
+  R-COMPLIANCE cant-tell (managed) [iso-27001] read: sendgrid.managed-service missing: sendgrid.compliance
+
+## data-reporting
+fits       power-bi
+  R-DATA-STAYS-IN fits (managed) [AT:Austria East, BE:Belgium Central, DK:Denmark East, IE:North Europe, NL:West Europe, FR:France Central, FR:France South, DE:Germany North, DE:Germany West Central, IT:Italy North, PL:Poland Central, ES:Spain Central, SE:Sweden Central] read: power-bi.managed-service power-bi.self-hostable power-bi.regions
+  R-WORKS-IN fits (self) [NL] read: power-bi.managed-service power-bi.self-hostable
+  R-COMPLIANCE fits (managed) [iso-27001] read: power-bi.managed-service power-bi.self-hostable power-bi.compliance
+fits       metabase
+  R-DATA-STAYS-IN fits (self) read: metabase.managed-service metabase.self-hostable
+  R-WORKS-IN fits (self) [NL] read: metabase.managed-service metabase.self-hostable
+  R-COMPLIANCE fits (self) [iso-27001] read: metabase.managed-service metabase.self-hostable
+fits       superset
+  R-DATA-STAYS-IN fits (self) read: superset.self-hostable
+  R-WORKS-IN fits (self) [NL] read: superset.self-hostable
+  R-COMPLIANCE fits (self) [iso-27001] read: superset.self-hostable

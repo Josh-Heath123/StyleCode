@@ -1,0 +1,133 @@
+StyleCode rules engine 1.0.0, catalogue version 1 of 2026-12-07
+
+## web-front-end
+fits       vue
+  R-PLATFORMS fits [web] read: vue.platforms
+fits       angular
+  R-PLATFORMS fits [web] read: angular.platforms
+fits       pwa
+  R-PLATFORMS fits [web] read: pwa.platforms
+fits       aspnet-core
+  R-PLATFORMS fits [web] read: aspnet-core.platforms
+cant-tell  react
+  R-PLATFORMS cant-tell missing: react.platforms
+cant-tell  nextjs
+  R-PLATFORMS cant-tell missing: nextjs.platforms
+cant-tell  blazor
+  R-PLATFORMS cant-tell missing: blazor.platforms
+cant-tell  django
+  R-PLATFORMS cant-tell missing: django.platforms
+cant-tell  laravel
+  R-PLATFORMS cant-tell missing: laravel.platforms
+
+## mobile-app
+fits       pwa
+fits       android-native
+fits       ios-native
+fits       flutter
+fits       react-native
+fits       dotnet-maui
+
+## back-end
+fits       nextjs
+fits       express
+fits       aspnet-core
+fits       django
+fits       laravel
+fits       spring-boot
+
+## database
+cant-tell  postgresql
+  R-HOSTING-MODEL cant-tell missing: postgresql.managed-service
+cant-tell  mysql
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: mysql.managed-service mysql.self-hostable missing: mysql.compliance
+  R-HOSTING-MODEL fits read: mysql.managed-service
+cant-tell  sql-server
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: sql-server.managed-service sql-server.self-hostable missing: sql-server.compliance
+  R-HOSTING-MODEL fits read: sql-server.managed-service
+cant-tell  sqlite
+  R-COMPLIANCE cant-tell missing: sqlite.managed-service sqlite.self-hostable
+  R-HOSTING-MODEL cant-tell missing: sqlite.managed-service
+cant-tell  mongodb
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: mongodb.managed-service mongodb.self-hostable mongodb.compliance
+  R-HOSTING-MODEL fits read: mongodb.managed-service
+cant-tell  supabase
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: supabase.managed-service supabase.self-hostable supabase.compliance
+  R-HOSTING-MODEL fits read: supabase.managed-service
+cant-tell  firebase
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: firebase.managed-service firebase.compliance
+  R-HOSTING-MODEL fits read: firebase.managed-service
+
+## hosting
+fits       azure
+  R-COMPLIANCE fits (host) [pci-dss-l1-service-provider] read: azure.compliance
+fits       aws
+  R-COMPLIANCE fits (host) [pci-dss-l1-service-provider] read: aws.compliance
+fits       google-cloud
+  R-COMPLIANCE fits (host) [pci-dss-l1-service-provider] read: google-cloud.compliance
+cant-tell  xneelo
+  R-COMPLIANCE cant-tell (host) [pci-dss-l1-service-provider] read: xneelo.compliance
+cant-tell  vercel
+  R-COMPLIANCE cant-tell (host) [pci-dss-l1-service-provider] read: vercel.compliance
+
+## authentication
+cant-tell  supabase
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: supabase.managed-service supabase.self-hostable supabase.compliance
+  R-HOSTING-MODEL fits read: supabase.managed-service
+cant-tell  firebase
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: firebase.managed-service firebase.compliance
+  R-HOSTING-MODEL fits read: firebase.managed-service
+cant-tell  entra-id
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: entra-id.managed-service entra-id.compliance
+  R-HOSTING-MODEL fits read: entra-id.managed-service
+cant-tell  auth0
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: auth0.managed-service auth0.compliance
+  R-HOSTING-MODEL fits read: auth0.managed-service
+cant-tell  keycloak
+  R-HOSTING-MODEL cant-tell missing: keycloak.managed-service
+
+## payments
+fits       payfast
+  R-COMPLIANCE fits (managed) [pci-dss-l1-service-provider] read: payfast.managed-service payfast.compliance
+fits       stripe
+  R-COMPLIANCE fits (managed) [pci-dss-l1-service-provider] read: stripe.managed-service stripe.compliance
+fits       paystack
+  R-COMPLIANCE fits (managed) [pci-dss-l1-service-provider] read: paystack.managed-service paystack.compliance
+cant-tell  yoco
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: yoco.managed-service missing: yoco.compliance
+cant-tell  peach-payments
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: peach-payments.managed-service missing: peach-payments.compliance
+cant-tell  paypal
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: paypal.managed-service missing: paypal.compliance
+
+## accounting
+cant-tell  sage-accounting
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: sage-accounting.managed-service missing: sage-accounting.compliance
+cant-tell  xero
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: xero.managed-service xero.compliance
+cant-tell  quickbooks-online
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: quickbooks-online.managed-service missing: quickbooks-online.compliance
+
+## messaging
+cant-tell  whatsapp-cloud-api
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: whatsapp-cloud-api.managed-service whatsapp-cloud-api.compliance
+cant-tell  clickatell
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: clickatell.managed-service clickatell.compliance
+cant-tell  twilio-messaging
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: twilio-messaging.managed-service missing: twilio-messaging.compliance
+
+## email
+fits       amazon-ses
+  R-COMPLIANCE fits (managed) [pci-dss-l1-service-provider] read: amazon-ses.managed-service amazon-ses.compliance
+cant-tell  sendgrid
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: sendgrid.managed-service missing: sendgrid.compliance
+
+## data-reporting
+cant-tell  power-bi
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: power-bi.managed-service power-bi.self-hostable power-bi.compliance
+  R-HOSTING-MODEL fits read: power-bi.managed-service
+cant-tell  metabase
+  R-COMPLIANCE cant-tell (managed) [pci-dss-l1-service-provider] read: metabase.managed-service metabase.self-hostable metabase.compliance
+  R-HOSTING-MODEL fits read: metabase.managed-service
+cant-tell  superset
+  R-HOSTING-MODEL cant-tell missing: superset.managed-service
