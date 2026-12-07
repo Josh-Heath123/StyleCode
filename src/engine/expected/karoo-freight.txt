@@ -1,4 +1,4 @@
-StyleCode rules engine 1.0.0, catalogue version 1 of 2026-12-07
+StyleCode rules engine 1.1.0, catalogue version 1 of 2026-12-07
 
 ## web-front-end
 fits       pwa

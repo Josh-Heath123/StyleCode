@@ -215,6 +215,19 @@ describe('the rules', () => {
     expect(checkOf(techs, iso, 'no-fact', 'hosting')).toMatchObject({ verdict: 'cant-tell', missing: [{ kind: 'compliance' }] });
   });
 
+  it('R-COMPLIANCE with a part: asked of that part’s options alone', () => {
+    const says = (held: string[]): FactValue => ({ kind: 'compliance', value: { held, notHeld: [] } }) as FactValue;
+    const techs = [
+      tech('host', ['hosting'], [says(['iso-27001'])]),
+      tech('payer', ['payments'], [{ kind: 'managed-service', value: true }, says([])]),
+    ];
+    const anywhere: ConstraintSpec = { type: 'compliance', compliance: 'iso-27001' };
+    const hostingOnly: ConstraintSpec = { type: 'compliance', compliance: 'iso-27001', part: 'hosting' };
+    expect(verdictOf(techs, hostingOnly, 'host', 'hosting')).toBe('fits');
+    expect(verdictOf(techs, anywhere, 'payer', 'payments')).toBe('cant-tell');
+    expect(verdictOf(techs, hostingOnly, 'payer', 'payments')).toBe('not applied');
+  });
+
   it('R-LICENCE: open source by an OSI-approved licence; no strong copyleft by the licence', () => {
     const techs = [
       tech('mit', ['back-end'], [{ kind: 'licence', value: 'MIT' }]),
@@ -303,6 +316,35 @@ describe('the rules', () => {
     const avoid: ConstraintSpec = { type: 'must-not-use', technology: 'ours' };
     expect(verdictOf(techs, avoid, 'ours', 'database')).toBe('doesnt-fit');
     expect(verdictOf(techs, avoid, 'theirs', 'database')).toBe('not applied');
+  });
+
+  it('can’t tell where a constraint names what this catalogue doesn’t have, and says what (ADR-0010)', () => {
+    const regions: FactValue = { kind: 'regions', value: [{ country: 'DE', region: 'Frankfurt' }] } as FactValue;
+    const techs = [
+      tech('host', ['hosting'], [regions]),
+      tech('db', ['database'], []),
+      tech('py', ['back-end'], [{ kind: 'languages', value: ['python'] }]),
+    ];
+    const gone = { verdict: 'cant-tell', facts: [], missing: [] };
+    // A group or a country it doesn't have, even beside one it does.
+    expect(checkOf(techs, { type: 'data-stays-in', countries: ['DE'], groups: ['gone'] }, 'host', 'hosting')).toMatchObject({
+      ...gone,
+      unknown: ['gone'],
+    });
+    expect(checkOf(techs, { type: 'works-in', country: 'XQ' }, 'host', 'hosting')).toMatchObject({ ...gone, unknown: ['XQ'] });
+    // A technology: removed, or from a newer catalogue.
+    expect(checkOf(techs, { type: 'must-use', technology: 'gone', part: 'database' }, 'db', 'database')).toMatchObject({
+      ...gone,
+      unknown: ['gone'],
+    });
+    expect(checkOf(techs, { type: 'integrates-with', technology: 'gone' }, 'py', 'back-end')).toMatchObject({
+      ...gone,
+      unknown: ['gone'],
+    });
+    // Nothing here is the technology it says not to use, so nothing is judged by it.
+    expect(verdictOf(techs, { type: 'must-not-use', technology: 'gone' }, 'db', 'database')).toBe('not applied');
+    // Where the rule doesn't apply, it still doesn't.
+    expect(verdictOf(techs, { type: 'must-use', technology: 'gone', part: 'database' }, 'host', 'hosting')).toBe('not applied');
   });
 
   it('R-SUPPORTED: a release in the months before the catalogue’s date, not past its end of support', () => {
@@ -394,7 +436,7 @@ function inLines(result: Evaluation): string {
         lines.push(
           `  ${c.rule} ${c.verdict}${c.way ? ` (${c.way})` : ''}${c.values.length ? ` [${c.values.join(', ')}]` : ''}${
             facts ? ` read: ${facts}` : ''
-          }${missing ? ` missing: ${missing}` : ''}`,
+          }${missing ? ` missing: ${missing}` : ''}${c.unknown.length ? ` not in the catalogue: ${c.unknown.join(' ')}` : ''}`,
         );
       }
     }
@@ -429,5 +471,16 @@ describe('the role-played engagements', () => {
     const xneelo = hosting.options.find((o) => o.technology === 'xneelo')!;
     expect(xneelo.verdict).toBe('doesnt-fit');
     expect(xneelo.checks.find((c) => c.rule === 'R-COMPLIANCE')).toMatchObject({ verdict: 'doesnt-fit', values: ['iso-27001'] });
+    // Its ISO 27001 constraint is the hosting's alone, as its finding says.
+    const payments = evaluate(shipped, engineConstraints(physio)).parts.find((p) => p.part === 'payments')!;
+    expect(payments.options.flatMap((o) => o.checks).some((c) => c.rule === 'R-COMPLIANCE')).toBe(false);
+  });
+
+  it('gives Harbour Bakery’s payments Stripe as doesn’t fit: it isn’t offered in South Africa', () => {
+    const harbour = ROLE_PLAYED.find((e) => e.key === 'harbour-bakery')!;
+    const payments = evaluate(shipped, engineConstraints(harbour)).parts.find((p) => p.part === 'payments')!;
+    const stripe = payments.options.find((o) => o.technology === 'stripe')!;
+    expect(stripe.verdict).toBe('doesnt-fit');
+    expect(stripe.checks.find((c) => c.rule === 'R-WORKS-IN')).toMatchObject({ verdict: 'doesnt-fit', values: ['ZA'] });
   });
 });

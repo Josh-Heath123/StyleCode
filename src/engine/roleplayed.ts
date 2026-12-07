@@ -48,6 +48,8 @@ const harbourBakery: RolePlayedEngagement = {
     },
     // The bakery has no one to run servers: the consultant's own call.
     { id: 'cn_hb_managed', spec: { type: 'hosting-model', model: 'managed' }, findingIds: [] },
+    // Its consent wording is written for South Africa: the consultant's own.
+    { id: 'cn_hb_works', spec: { type: 'works-in', country: 'ZA' }, findingIds: [] },
   ],
 };
 
@@ -119,7 +121,12 @@ const netherlandsPhysio: RolePlayedEngagement = {
     { id: 'cn_nl_web', spec: { type: 'platforms', platforms: ['web'] }, findingIds: ['fd_booking'] },
     { id: 'cn_nl_works', spec: { type: 'works-in', country: 'NL' }, findingIds: ['fd_booking'] },
     { id: 'cn_nl_eu', spec: { type: 'data-stays-in', countries: [], groups: ['eu'] }, findingIds: ['fd_eu'] },
-    { id: 'cn_nl_iso', spec: { type: 'compliance', compliance: 'iso-27001' }, findingIds: ['fd_iso'] },
+    // The finding asks it of the hosting alone, so the constraint names that part.
+    {
+      id: 'cn_nl_iso',
+      spec: { type: 'compliance', compliance: 'iso-27001', part: 'hosting' },
+      findingIds: ['fd_iso'],
+    },
   ],
 };
 

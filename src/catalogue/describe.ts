@@ -114,6 +114,32 @@ export function countryName(code: CountryCode): string {
   return regionNames.of(code) ?? code;
 }
 
+/**
+ * Countries whose English name takes "the" in a sentence: "works in the Netherlands". Island groups whose name ends in
+ * "Islands" take it too, and are found by their name.
+ */
+const TAKES_THE = new Set([
+  'AE', // the United Arab Emirates
+  'BS', // the Bahamas
+  'CF', // the Central African Republic
+  'DO', // the Dominican Republic
+  'GB', // the United Kingdom
+  'GM', // the Gambia
+  'KM', // the Comoros
+  'MV', // the Maldives
+  'NL', // the Netherlands
+  'PH', // the Philippines
+  'SC', // the Seychelles
+  'US', // the United States
+  'VA', // the Vatican City
+]);
+
+/** A country's name as it reads in a sentence: "the Netherlands", "South Africa". */
+export function countryInText(code: CountryCode): string {
+  const name = countryName(code);
+  return TAKES_THE.has(code) || / Islands$/.test(name) ? `the ${name}` : name;
+}
+
 /** "a, b and c". */
 export function listInWords(items: string[]): string {
   if (items.length <= 1) return items.join('');

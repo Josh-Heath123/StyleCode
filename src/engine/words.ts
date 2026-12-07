@@ -3,7 +3,15 @@
  * works on codes, and this names them, countries from their ISO codes with `Intl.DisplayNames` (decision 27).
  * "Fits" never says "recommended": it fits the constraints entered and the catalogue as it was checked.
  */
-import { COMPLIANCE_LABEL, KIND_LABEL, LANGUAGE, PART_LABEL, countryName, listInWords } from '../catalogue/describe.ts';
+import {
+  COMPLIANCE_LABEL,
+  KIND_LABEL,
+  LANGUAGE,
+  PART_LABEL,
+  countryInText,
+  countryName,
+  listInWords,
+} from '../catalogue/describe.ts';
 import type { Catalogue } from '../catalogue/types.ts';
 import type { Compliance, Language, Part } from '../catalogue/vocabulary.ts';
 import type { ConstraintSpec } from '../workspace/model/types.ts';
@@ -29,7 +37,7 @@ function listOr(items: string[]): string {
 function placesInWords(spec: Extract<ConstraintSpec, { type: 'data-stays-in' }>, catalogue: Catalogue): string {
   // Each group is a union or an area: "the European Union".
   const groups = spec.groups.map((id) => `the ${catalogue.groups.find((g) => g.id === id)?.name ?? id}`);
-  const countries = spec.countries.map(countryName).sort((x, y) => x.localeCompare(y, 'en'));
+  const countries = [...spec.countries].sort((x, y) => countryName(x).localeCompare(countryName(y), 'en')).map(countryInText);
   return listOr([...groups, ...countries]);
 }
 
@@ -45,9 +53,11 @@ export function constraintInWords(spec: ConstraintSpec, catalogue: Catalogue): s
     case 'data-stays-in':
       return `Data stays in ${placesInWords(spec, catalogue)}`;
     case 'works-in':
-      return `The business works in ${countryName(spec.country)}`;
-    case 'compliance':
-      return `Claims ${COMPLIANCE_LABEL[spec.compliance as Compliance] ?? spec.compliance}`;
+      return `The business works in ${countryInText(spec.country)}`;
+    case 'compliance': {
+      const claim = COMPLIANCE_LABEL[spec.compliance as Compliance] ?? spec.compliance;
+      return spec.part === undefined ? `Claims ${claim}` : `${PART_LABEL[spec.part as Part] ?? spec.part} claims ${claim}`;
+    }
     case 'licence':
       return spec.licence === 'open-source' ? 'Open source only' : 'No strong copyleft licence';
     case 'hosting-model':
@@ -65,10 +75,26 @@ export function constraintInWords(spec: ConstraintSpec, catalogue: Catalogue): s
   }
 }
 
-/** A missing fact, as the page says it: "The catalogue doesn't have React's offline fact". */
+/**
+ * Missing facts, as the page says them: "The catalogue has no “Works offline” fact for React Native, so it can’t
+ * tell." Never a possessive on a name, which reads badly after one ending in s ("Amazon Web Services").
+ */
 export function missingInWords(missing: readonly FactRef[], catalogue: Catalogue): string {
-  const each = missing.map((m) => `${nameIn(catalogue, m.technology)}’s “${KIND_LABEL[m.kind]}”`);
-  return `The catalogue has no fact for ${listInWords(each)}, so it can’t tell.`;
+  const byTechnology = new Map<string, string[]>();
+  for (const m of missing) byTechnology.set(m.technology, [...(byTechnology.get(m.technology) ?? []), `“${KIND_LABEL[m.kind]}”`]);
+  const each = [...byTechnology].map(([id, kinds]) => `${listOr(kinds)} fact for ${nameIn(catalogue, id)}`);
+  return `The catalogue has no ${listInWords(each)}, so it can’t tell.`;
+}
+
+/** What a constraint names that this catalogue doesn't have (ADR-0010): "“gone” is no longer in this catalogue". */
+export function unknownNamesInWords(unknown: readonly string[]): string {
+  const names = unknown.map((name) => `“${name}”`);
+  return `${listInWords(names)} ${names.length === 1 ? 'is' : 'are'} no longer in this catalogue`;
+}
+
+/** Why a check can't tell, when its constraint names what this catalogue doesn't have. */
+export function unknownInWords(unknown: readonly string[]): string {
+  return `${unknownNamesInWords(unknown)}, so it can’t tell.`;
 }
 
 /**
@@ -80,6 +106,7 @@ export function checkInWords(
   catalogue: Catalogue,
   day: (date: string) => string = (d) => d,
 ): string {
+  if (check.unknown.length) return unknownInWords(check.unknown);
   if (check.missing.length) return missingInWords(check.missing, catalogue);
   const v = check.verdict;
   const managed = check.way === 'managed' ? 'As the vendor runs it, ' : '';
@@ -103,14 +130,14 @@ export function checkInWords(
           const [code, ...name] = r.split(':');
           // A region named as its country reads as the country alone, not "Germany (Germany)".
           const region = name.join(':');
-          return region === countryName(code) ? region : `${region} (${countryName(code)})`;
+          return region === countryName(code) ? countryInText(code) : `${region} (${countryName(code)})`;
         });
         return cap(`${managed}it has ${regions.length === 1 ? 'a region' : 'regions'} there: ${listInWords(regions)}.`);
       }
       return cap(`${managed}none of its regions is in ${placesInWords(spec, catalogue)}.`);
     }
     case 'works-in': {
-      const country = countryName(spec.country);
+      const country = countryInText(spec.country);
       if (check.way === 'self') return 'It can be self-hosted, so there’s nothing to sign up for.';
       return cap(v === 'fits' ? `${managed}it’s offered in ${country}.` : `${managed}it isn’t offered in ${country}.`);
     }

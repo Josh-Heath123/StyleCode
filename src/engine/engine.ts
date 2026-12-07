@@ -7,11 +7,11 @@
  * Places are ISO codes only; the page names them.
  */
 import type { Catalogue, CountryCode, Fact, Technology, TechnologyId } from '../catalogue/types.ts';
-import { LICENCES, PARTS, type FactKind, type Part } from '../catalogue/vocabulary.ts';
+import { LICENCES, PARTS, SERVICE_PARTS, type FactKind, type Part } from '../catalogue/vocabulary.ts';
 import type { ConstraintSpec, ConstraintType, Provenance } from '../workspace/model/types.ts';
 
 /** The engine's name and version, recorded with every result (decision 14). The version changes with any rule. */
-export const ENGINE = { name: 'StyleCode rules engine', version: '1.0.0' } as const;
+export const ENGINE = { name: 'StyleCode rules engine', version: '1.1.0' } as const;
 
 export type Verdict = 'fits' | 'doesnt-fit' | 'cant-tell';
 /** From the best to the worst: an option's verdict is its worst check's. */
@@ -53,6 +53,11 @@ export interface Check {
   missing: FactRef[];
   /** Groups of countries the rule expanded (`eu`), each from `catalogue/groups`. */
   groups: string[];
+  /**
+   * What the constraint names that this catalogue doesn't have (a technology's or a group's id, a country's code):
+   * removed since it was entered, or entered with a newer catalogue. Such a check can't tell (ADR-0010).
+   */
+  unknown: string[];
 }
 
 export interface OptionResult {
@@ -108,7 +113,7 @@ export const RULES = [
     id: 'R-COMPLIANCE',
     type: 'compliance',
     description:
-      'Hosting, or a service as the vendor runs it, claims the compliance named; one its own pages say it doesn’t hold doesn’t fit; a self-hosted one leaves it to its host.',
+      'Hosting, or a service as the vendor runs it, claims the compliance named, in every service part or only the part named; one its own pages say it doesn’t hold doesn’t fit; a self-hosted one leaves it to its host.',
   },
   {
     id: 'R-LICENCE',
@@ -153,17 +158,6 @@ export type RuleId = (typeof RULES)[number]['id'];
 const RULE_OF = Object.fromEntries(RULES.map((r) => [r.type, r.id])) as Record<ConstraintType, RuleId>;
 const RULE_ORDER = new Map<string, number>(RULES.map((r, i) => [r.type, i]));
 
-/** Parts a service rule (places, compliance, hosting model) applies to: what runs as a service, never code you build. */
-const SERVICE_PARTS: readonly Part[] = [
-  'database',
-  'hosting',
-  'authentication',
-  'payments',
-  'accounting',
-  'messaging',
-  'email',
-  'data-reporting',
-];
 /** Parts whose code the team writes or builds in. */
 const BUILT_PARTS: readonly Part[] = ['web-front-end', 'mobile-app', 'back-end'];
 /** Parts "self-hosted or managed" is asked of. Hosting is where things run; the integrations are others' services. */
@@ -190,6 +184,7 @@ const check = (verdict: Verdict, more: Partial<Partial_> = {}): Partial_ => ({
   facts: [],
   missing: [],
   groups: [],
+  unknown: [],
   ...more,
 });
 const ref = (tech: Technology, kind: FactKind): FactRef => ({ technology: tech.id, kind });
@@ -243,8 +238,36 @@ export function monthsBefore(date: string, months: number): string {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
 }
 
-/** Applies one constraint's rule to one technology in one part, or null when the rule doesn't apply there. */
+/** What a constraint names that the catalogue doesn't have: technologies, countries and groups (ADR-0010). */
+export function unknownNames(spec: ConstraintSpec, catalogue: Catalogue): string[] {
+  const technology = (id: string) => (catalogue.technologies.some((t) => t.id === id) ? [] : [id]);
+  const country = (code: string) => (catalogue.countries.codes.includes(code as CountryCode) ? [] : [code]);
+  switch (spec.type) {
+    case 'data-stays-in':
+      return [...spec.groups.filter((id) => !catalogue.groups.some((g) => g.id === id)), ...spec.countries.flatMap(country)];
+    case 'works-in':
+      return country(spec.country);
+    case 'integrates-with':
+    case 'must-use':
+    case 'must-not-use':
+      return technology(spec.technology);
+    default:
+      return [];
+  }
+}
+
+/**
+ * Applies one constraint's rule to one technology in one part, or null when the rule doesn't apply there. Where the
+ * rule applies and the constraint names something the catalogue doesn't have, it can't tell.
+ */
 function apply(spec: ConstraintSpec, tech: Technology, part: Part, ctx: Context): Partial_ | null {
+  const result = applyRule(spec, tech, part, ctx);
+  if (!result) return null;
+  const unknown = unknownNames(spec, ctx.catalogue);
+  return unknown.length ? check('cant-tell', { unknown }) : result;
+}
+
+function applyRule(spec: ConstraintSpec, tech: Technology, part: Part, ctx: Context): Partial_ | null {
   const { catalogue } = ctx;
   switch (spec.type) {
     case 'platforms': {
@@ -305,6 +328,7 @@ function apply(spec: ConstraintSpec, tech: Technology, part: Part, ctx: Context)
       );
     }
     case 'compliance': {
+      if (spec.part !== undefined && spec.part !== part) return null;
       return serviceRule(
         tech,
         part,
@@ -360,7 +384,7 @@ function apply(spec: ConstraintSpec, tech: Technology, part: Part, ctx: Context)
     case 'integrates-with': {
       if (part !== 'back-end') return null;
       const other = catalogue.technologies.find((t) => t.id === spec.technology);
-      if (!other) return check('cant-tell', { missing: [{ technology: spec.technology, kind: 'sdks' }] });
+      if (!other) return check('cant-tell', { unknown: [spec.technology] });
       const sdks = fact(other, 'sdks');
       if (!sdks) return check('cant-tell', { missing: [ref(other, 'sdks')] });
       if (sdks.value.httpsApi) return check('fits', { values: ['https-api'], facts: [ref(other, 'sdks')] });
