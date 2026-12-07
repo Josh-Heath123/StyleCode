@@ -63,6 +63,17 @@ describe('checks in words', () => {
     );
   });
 
+  it('names a region as its country alone when the two are the same', () => {
+    const physio = ROLE_PLAYED.find((e) => e.key === 'netherlands-physio')!;
+    const r = evaluate(catalogue, engineConstraints(physio));
+    const check = r.parts
+      .find((p) => p.part === 'hosting')!
+      .options.find((o) => o.technology === 'xneelo')!
+      .checks.find((c) => c.constraintId === 'cn_nl_eu')!;
+    const eu = physio.constraints.find((c) => c.id === 'cn_nl_eu')!.spec;
+    expect(checkInWords(check, eu, catalogue)).toBe('It has a region there: Germany.');
+  });
+
   it('says a self-hosted service leaves its data to its host', () => {
     expect(checkInWords(checkOf('database', 'postgresql', 'cn_kf_data'), spec('cn_kf_data'), catalogue)).toBe(
       'It can be self-hosted, so its data stays with its host: the hosting option answers for that.',

@@ -101,7 +101,9 @@ export function checkInWords(
       if (v === 'fits') {
         const regions = check.values.map((r) => {
           const [code, ...name] = r.split(':');
-          return `${name.join(':')} (${countryName(code)})`;
+          // A region named as its country reads as the country alone, not "Germany (Germany)".
+          const region = name.join(':');
+          return region === countryName(code) ? region : `${region} (${countryName(code)})`;
         });
         return cap(`${managed}it has ${regions.length === 1 ? 'a region' : 'regions'} there: ${listInWords(regions)}.`);
       }
