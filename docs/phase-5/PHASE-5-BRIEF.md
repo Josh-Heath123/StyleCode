@@ -30,7 +30,7 @@ The user chose these on 24 November 2026:
 - the first catalogue covers business web apps, mobile apps, integrations and APIs, and data and reporting (decision 5);
 - yes to the Software Heritage save (WP0).
 
-At the WP0 check-in the same day, the user added: StyleCode should serve users in any setting, correctly. So nothing in the catalogue or the rules is built around one country, and decisions 2, 5 to 7, 12, 14, 16, 18 and 22 were changed for that and for Claude Code's WP0 points. See "Changes at the WP0 check-in" (decisions 27 and 28).
+At the WP0 check-in the same day, the user added: StyleCode should serve users in any setting, correctly. So nothing in the catalogue or the rules is built around one country, and decisions 2, 5 to 7, 12, 14, 16, 18 and 22 were changed for that and for Claude Code's WP0 points. See "Changes at the WP0 check-in" (decisions 27 and 28). At the WP3 check-in (26 November) the reviewer added decision 29, on compliance facts.
 
 The rest are the reviewer's decisions, made on the user's behalf on 24 November 2026 from the ADRs, the vision, the roadmap and the Phase 5 notes. Raise any that looks wrong at the WP0 check-in, especially where the code shows a simpler way to the same behaviour. After that, don't reopen them.
 
@@ -146,6 +146,14 @@ The rest are the reviewer's decisions, made on the user's behalf on 24 November 
     - the status order confirmed, assumption, suggested, unresolved, and "the consultant's own" with no finding (decision 12);
     - the existing "Verified" label on a finding's `verified` provenance is left as it is, since no finding cites the catalogue in Phase 5. It's reworded to decision 8's "checked against" when one first does;
     - the proposal's search may prune, with a test that it matches listing every combination (decision 18).
+
+### Changes at the WP3 check-in (26 November 2026)
+
+29. **A compliance fact is a list of claims, not a full list.** Vendors spread their claims over many pages and rarely say what they don't hold, so a claim missing from a page isn't evidence it isn't held. The WP3 sample showed this: AWS's own security blog names its SOC 2 report Type 2, and Paystack's own security page claims ISO/IEC 27001, but both were missing, which under decision 27's full-list rule would have made them "doesn't fit".
+    - The value is `{ held: [...], notHeld: [...] }`. `held` is what the vendor's own pages claim. `notHeld` is only what a vendor's own page says it doesn't hold (xneelo says it hasn't undertaken ISO/IEC 27001 or SOC 2).
+    - The rule: in `held` is "fits"; in `notHeld` is "doesn't fit"; anything else is "can't tell" (decision 10). A fact with both lists empty is refused by the check.
+    - Decision 27's full-list rule stays for `regions` and `available-in`, and for any list the source presents as complete. It never applies to compliance.
+    - `countries.json` holds all officially assigned codes: PS and BQ are added from an official page that states their alpha-2 codes, named as a second source.
 
 ## Clarifications
 
@@ -264,7 +272,7 @@ The roadmap's, refined:
 - A kept architecture records the catalogue and engine versions it was checked with, and says what changed when either has.
 - The Markdown export includes the constraints and the kept architectures, with their sources.
 - Companies never mix, and the catalogue holds no client data.
-- No fact, rule or constraint type is built around one country. A place is an ISO code, and a list fact is the source's full list or isn't there.
+- No fact, rule or constraint type is built around one country. A place is an ISO code, and a region or availability list is the source's full list or isn't there. A compliance claim missing from the catalogue is "can't tell", never "doesn't fit" (decision 29).
 - The inherited items in decision 24 are done, each with a test.
 
 ## Definition of done
