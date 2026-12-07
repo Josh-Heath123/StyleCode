@@ -29,6 +29,7 @@
     "BM",
     "BN",
     "BO",
+    "BQ",
     "BR",
     "BS",
     "BT",
@@ -181,6 +182,7 @@
     "PM",
     "PN",
     "PR",
+    "PS",
     "PT",
     "PW",
     "PY",
@@ -253,8 +255,13 @@
       "title": "Annex A6: Country and territory codes",
       "publisher": "Publications Office of the European Union, Interinstitutional Style Guide",
       "url": "https://style-guide.europa.eu/en/content/-/isg/topic?identifier=annex-a6-country-and-territory-codes"
+    },
+    {
+      "title": "Standard country or area codes for statistical use (M49): Overview",
+      "publisher": "United Nations Statistics Division",
+      "url": "https://unstats.un.org/unsd/methodology/m49/overview/"
     }
   ],
-  "checkedOn": "2026-11-26",
-  "note": "The guide gives ISO 3166-1 alpha-2 codes except EL and UK, which its Annex A5 says stand for GR and GB, so those are used here. CP is left out: Annex A5 says it is reserved by ISO, not part of ISO 3166-1. The guide lists neither BQ nor PS."
+  "checkedOn": "2026-12-07",
+  "note": "Annex A6 (read on 26 November 2026) gives ISO 3166-1 alpha-2 codes except EL and UK, which its Annex A5 says stand for GR and GB, so those are used here. CP is left out: Annex A5 says it is reserved by ISO, not part of ISO 3166-1. Annex A6 lists neither BQ nor PS, so they are from the M49 overview's ISO-alpha2 column, read on 7 December 2026."
 }
