@@ -19,6 +19,7 @@ import { RecordPage } from './RecordPage';
 import { ConsentPage } from './consent/ConsentPage';
 import { SettingsPage } from './SettingsPage';
 import { TechnologiesPage } from './TechnologiesPage';
+import { ArchitecturePage } from './ArchitecturePage';
 import { DesignHost } from './designs/DesignHost';
 import { DesignEditorContext } from './designs/editorContext';
 import { leaveCompanyDesign, openDesign } from './designs/companyDesign';
@@ -185,6 +186,8 @@ function renderPage(route: Route): ReactNode {
           findingId={route.findingId ?? null}
         />
       );
+    case 'architecture':
+      return <ArchitecturePage key={route.companyId} companyId={route.companyId} engagementId={route.engagementId} />;
     case 'consent':
       return (
         <ConsentPage

@@ -12,6 +12,7 @@ import { DeleteDialog, DialogField, FormDialog, TextField } from './fields';
 import { FilesCard } from './FilesCard';
 import { KnowledgeCard } from './KnowledgeCard';
 import { DesignsCard } from './designs/DesignsCard';
+import { constraintsOf, standing } from '../model/constraints';
 import { StatusField } from './status';
 import { getRecording, stopRecording } from '../recording/recorder';
 import { NOT_APPLIED, now, permanentStep, step } from './steps';
@@ -137,6 +138,11 @@ function EngagementView({
               )}
             </section>
             <DesignsCard view={view} engagement={engagement} />
+            <ArchitectureCard
+              workspace={workspace}
+              engagement={engagement}
+              href={`${companyHref}/e/${engagement.id}/architecture`}
+            />
             <KnowledgeCard view={view} manage={false} />
             <FilesCard view={view} owner={{ kind: 'engagement', engagementId: engagement.id }} />
           </div>
@@ -304,5 +310,37 @@ function DeleteEngagementDialog({
         </>
       }
     />
+  );
+}
+
+/**
+ * The engagement's technical constraints and what fits them (Workspace Phase 5, decision 15): how many there are, and
+ * a link to the Architecture page.
+ */
+function ArchitectureCard({
+  workspace,
+  engagement,
+  href,
+}: {
+  workspace: CompanyWorkspace;
+  engagement: Engagement;
+  href: string;
+}) {
+  const constraints = constraintsOf(workspace, engagement.id);
+  const own = constraints.filter((c) => standing(workspace, c).kind !== 'findings').length;
+  return (
+    <section className="ws-card" aria-labelledby="architecture-title">
+      <div className="ws-card-head">
+        <h2 id="architecture-title">Architecture</h2>
+        <a className="button" href={href}>
+          Open the architecture
+        </a>
+      </div>
+      <p className="ws-help">
+        {constraints.length === 0
+          ? 'No technical constraints yet. Enter them there, and see what in the catalogue fits each part.'
+          : `${count(constraints.length, 'technical constraint')}${own ? `, ${own} not resting on a finding` : ''}. See what in the catalogue fits each part.`}
+      </p>
+    </section>
   );
 }
