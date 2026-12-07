@@ -105,12 +105,14 @@ export function validateCatalogue(files: CatalogueFiles, today: string): Catalog
   {
     const file = 'countries.json';
     const c = files.countries;
-    if (!isObject(c)) report(file, 'must be an object with codes, a source and the date it was checked.');
+    if (!isObject(c)) report(file, 'must be an object with codes, its sources and the date they were checked.');
     else {
-      onlyFields(file, 'The file', c, ['codes', 'source', 'checkedOn', 'note']);
+      onlyFields(file, 'The file', c, ['codes', 'sources', 'checkedOn', 'note']);
       const good = [
         codes(file, 'codes', c.codes, knownCodes),
-        source(file, 'source', c.source),
+        Array.isArray(c.sources) && c.sources.length > 0
+          ? c.sources.map((s, i) => source(file, `sources[${i}]`, s)).every(Boolean)
+          : (report(file, 'needs at least one source.'), false),
         date(file, 'checkedOn', c.checkedOn),
         c.note === undefined || isText(c.note) || (report(file, 'note must be text.'), false),
       ].every(Boolean);
@@ -241,8 +243,20 @@ export function validateCatalogue(files: CatalogueFiles, today: string): Catalog
       case 'self-hostable':
       case 'managed-service':
         return typeof v === 'boolean' ? true : fail('the value must be true or false.');
-      case 'compliance':
-        return listOf(v, COMPLIANCE, 'compliance claims', true);
+      case 'compliance': {
+        // Claims, not a full list (decision 29): what's held, and what a vendor's own page says isn't.
+        if (!isObject(v) || Object.keys(v).some((k) => k !== 'held' && k !== 'notHeld'))
+          return fail('the value must be { "held": [...], "notHeld": [...] }.');
+        if (!listOf(v.held, COMPLIANCE, 'compliance claims', true) || !listOf(v.notHeld, COMPLIANCE, 'compliance claims', true))
+          return false;
+        const held = v.held as string[];
+        const notHeld = v.notHeld as string[];
+        if (held.length === 0 && notHeld.length === 0)
+          return fail('held and notHeld are both empty: a compliance fact needs at least one claim, or is left out.');
+        const both = held.filter((c) => notHeld.includes(c));
+        if (both.length) return fail(`${both.join(', ')} is both held and not held.`);
+        return true;
+      }
       case 'regions': {
         if (!Array.isArray(v) || v.length === 0) return fail('the value must be a list of regions.');
         let good = true;

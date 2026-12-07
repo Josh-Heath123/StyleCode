@@ -44,14 +44,16 @@ export const FACT_KINDS = [
 ] as const;
 export type FactKind = (typeof FACT_KINDS)[number];
 
-/** Kinds whose value is a list, which must be the source's whole list or be left out (decision 27). */
+/**
+ * Kinds whose value is a list, which must be the source's whole list or be left out (decision 27). Compliance isn't
+ * one: it holds the claims the vendor's pages make, and a claim missing from it is unknown (decision 29).
+ */
 export const LIST_KINDS: readonly FactKind[] = [
   'languages',
   'runtimes',
   'platforms',
   'regions',
   'available-in',
-  'compliance',
   'host-runtimes',
   'host-databases',
   'sdks',

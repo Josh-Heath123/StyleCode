@@ -52,7 +52,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["pci-dss-l1-service-provider"],
+      "value": {
+        "held": ["pci-dss-l1-service-provider"],
+        "notHeld": []
+      },
       "sources": ["pci"],
       "checkedOn": "2026-11-26",
       "note": "The compliance page offers its PCI DSS Level 1 certificate, and the site names it a Level 1 service provider; no ISO 27001 or SOC 2 claim was found."

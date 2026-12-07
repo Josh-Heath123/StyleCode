@@ -52,7 +52,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "soc2-type2", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "soc2-type2", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["compliance"],
       "note": "Audited yearly for ISO 27001 and SOC 2 Type 2; a BAA is given on request, but not for Azure deployments. PCI DSS environments are offered with no level stated, so not recorded as Level 1.",
       "checkedOn": "2026-11-26"

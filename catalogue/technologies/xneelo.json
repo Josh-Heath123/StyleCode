@@ -50,10 +50,13 @@
     },
     {
       "kind": "compliance",
-      "value": [],
+      "value": {
+        "held": [],
+        "notHeld": ["iso-27001", "soc2-type2"]
+      },
       "sources": ["security"],
-      "checkedOn": "2026-11-24",
-      "note": "The Samrand data centre is described as PCI DSS compliant as a facility, but no Level 1 service provider status or HIPAA BAA is stated."
+      "checkedOn": "2026-12-07",
+      "note": "The security statement (last updated June 2024) says xneelo hasn't undertaken SOC 2 or ISO 27001. It makes no PCI DSS or HIPAA claim; card payments for xneelo's own services go through DPO."
     },
     {
       "kind": "managed-service",

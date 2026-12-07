@@ -61,7 +61,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["soc2-type2"],
+      "value": {
+        "held": ["soc2-type2"],
+        "notHeld": []
+      },
       "sources": ["security"],
       "checkedOn": "2026-11-24",
       "note": "The page also names SOC 1 Type II, GDPR and CCPA, which are outside the vocabulary."

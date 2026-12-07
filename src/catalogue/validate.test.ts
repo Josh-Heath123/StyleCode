@@ -9,7 +9,7 @@ const SOURCE = { title: 'Docs', publisher: 'The project', url: 'https://example.
 function valid(): CatalogueFiles & { technologies: Record<string, Record<string, unknown>> } {
   return {
     manifest: { version: 1, date: TODAY, order: ['postgresql', 'cloud'] },
-    countries: { codes: ['DE', 'NL', 'ZA'], source: SOURCE, checkedOn: TODAY },
+    countries: { codes: ['DE', 'NL', 'ZA'], sources: [SOURCE], checkedOn: TODAY },
     groups: { 'eu.json': { id: 'eu', name: 'European Union', members: ['DE', 'NL'], sources: [SOURCE], checkedOn: TODAY } },
     technologies: {
       'postgresql.json': {
@@ -51,7 +51,12 @@ function valid(): CatalogueFiles & { technologies: Record<string, Record<string,
             checkedOn: TODAY,
             note: 'For illustration.',
           },
-          { kind: 'compliance', value: [], sources: ['regions'], checkedOn: TODAY },
+          {
+            kind: 'compliance',
+            value: { held: ['iso-27001'], notHeld: ['soc2-type2'] },
+            sources: ['regions'],
+            checkedOn: TODAY,
+          },
           { kind: 'host-databases', value: ['postgresql'], sources: ['databases'], checkedOn: TODAY },
           { kind: 'sdks', value: { languages: ['go'], httpsApi: true }, sources: ['regions', 'databases'], checkedOn: TODAY },
           { kind: 'requires', value: [{ part: 'back-end' }], sources: ['regions'], checkedOn: TODAY },
@@ -120,7 +125,54 @@ describe('the catalogue check', () => {
       (f) => pg(f).facts.push({ kind: 'offline', value: 'mostly', sources: ['docs'], checkedOn: TODAY }),
       'yes, partly or no',
     );
-    refuses((f) => (cloud(f).facts[2].value = ['gdpr']), "gdpr isn't among the compliance claims");
+    refuses((f) => (cloud(f).facts[2].value = { held: ['gdpr'], notHeld: [] }), "gdpr isn't among the compliance claims");
+  });
+
+  describe('a compliance fact is a list of claims, not a full list (decision 29)', () => {
+    const compliance = (files: ReturnType<typeof valid>, value: unknown) => {
+      cloud(files).facts[2].value = value;
+      return validateCatalogue(files, TODAY);
+    };
+    const builtValue = (value: unknown) => {
+      const result = compliance(valid(), value);
+      expect(result.ok, result.ok ? '' : result.problems.join('\n')).toBe(true);
+      if (!result.ok) return null;
+      return result.catalogue.technologies.find((t) => t.id === 'cloud')!.facts.find((x) => x.kind === 'compliance')!.value;
+    };
+
+    it('keeps a claim held', () => {
+      expect(builtValue({ held: ['pci-dss-l1-service-provider'], notHeld: [] })).toEqual({
+        held: ['pci-dss-l1-service-provider'],
+        notHeld: [],
+      });
+    });
+
+    it('keeps a claim the vendor’s own page states as not held', () => {
+      expect(builtValue({ held: [], notHeld: ['iso-27001', 'soc2-type2'] })).toEqual({
+        held: [],
+        notHeld: ['iso-27001', 'soc2-type2'],
+      });
+    });
+
+    it('leaves a claim missing from both lists unknown, so it isn’t written as not held', () => {
+      const value = builtValue({ held: ['iso-27001'], notHeld: [] }) as { held: string[]; notHeld: string[] };
+      expect(value.held).not.toContain('hipaa-baa');
+      expect(value.notHeld).not.toContain('hipaa-baa');
+    });
+
+    it('refuses both lists empty, a claim in both, the old plain list, and a stray field', () => {
+      refuses((f) => (cloud(f).facts[2].value = { held: [], notHeld: [] }), 'both empty');
+      refuses(
+        (f) => (cloud(f).facts[2].value = { held: ['iso-27001'], notHeld: ['iso-27001'] }),
+        'iso-27001 is both held and not held',
+      );
+      refuses((f) => (cloud(f).facts[2].value = ['iso-27001']), '{ "held": [...], "notHeld": [...] }');
+      refuses(
+        (f) => (cloud(f).facts[2].value = { held: ['iso-27001'], notHeld: [], unknown: ['hipaa-baa'] }),
+        '{ "held": [...], "notHeld": [...] }',
+      );
+      refuses((f) => (cloud(f).facts[2].value = { held: ['iso-27001', 'iso-27001'], notHeld: [] }), 'names something twice');
+    });
   });
 
   it('refuses a source that isn’t https, a fact without a source, an unlisted source and an unused one', () => {
@@ -151,6 +203,7 @@ describe('the catalogue check', () => {
     refuses((f) => (cloud(f).facts[1].value = { everywhereExcept: ['UK'] }), '"UK"');
     refuses((f) => ((f.groups['eu.json'] as { members: string[] }).members = ['DE', 'EU']), 'groups/eu.json: members has "EU"');
     refuses((f) => ((f.countries as { codes: string[] }).codes = ['ZA', 'DE']), 'alphabetical order');
+    refuses((f) => ((f.countries as { sources: unknown[] }).sources = []), 'countries.json: needs at least one source');
   });
 
   it('refuses a reference that doesn’t resolve, and a host database that isn’t a database', () => {

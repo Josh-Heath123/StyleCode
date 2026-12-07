@@ -16,13 +16,13 @@ function catalogue(): Catalogue {
     facts: [
       fact('regions', [{ country: 'ZA', region: `Region ${i}` }]),
       fact('available-in', { countries: ['NL'] }),
-      fact('compliance', ['iso-27001']),
+      fact('compliance', { held: ['iso-27001'], notHeld: [] }),
       fact('offering', 'paid-service'),
       fact('managed-service', true),
       fact('host-runtimes', ['node']),
     ],
   }));
-  const countries = { codes: ['NL', 'ZA'], source, checkedOn: '2026-11-26' };
+  const countries = { codes: ['NL', 'ZA'], sources: [source], checkedOn: '2026-11-26' };
   return { version: 1, date: '2026-11-26', technologies, countries, groups: [] };
 }
 

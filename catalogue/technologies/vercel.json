@@ -119,7 +119,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "soc2-type2", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "soc2-type2", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["compliance"],
       "checkedOn": "2026-11-24",
       "note": "Also stated: ISO 27001:2022 certified, and BAAs for eligible Pro and Enterprise customers; PCI DSS is a self-assessment (SAQ-D) for service providers, not a stated Level 1."

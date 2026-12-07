@@ -248,11 +248,13 @@
     "ZM",
     "ZW"
   ],
-  "source": {
-    "title": "Annex A6: Country and territory codes",
-    "publisher": "Publications Office of the European Union, Interinstitutional Style Guide",
-    "url": "https://style-guide.europa.eu/en/content/-/isg/topic?identifier=annex-a6-country-and-territory-codes"
-  },
+  "sources": [
+    {
+      "title": "Annex A6: Country and territory codes",
+      "publisher": "Publications Office of the European Union, Interinstitutional Style Guide",
+      "url": "https://style-guide.europa.eu/en/content/-/isg/topic?identifier=annex-a6-country-and-territory-codes"
+    }
+  ],
   "checkedOn": "2026-11-26",
   "note": "The guide gives ISO 3166-1 alpha-2 codes except EL and UK, which its Annex A5 says stand for GR and GB, so those are used here. CP is left out: Annex A5 says it is reserved by ISO, not part of ISO 3166-1. The guide lists neither BQ nor PS."
 }

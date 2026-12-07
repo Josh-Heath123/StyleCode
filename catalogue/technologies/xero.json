@@ -51,7 +51,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001"],
+      "value": {
+        "held": ["iso-27001"],
+        "notHeld": []
+      },
       "sources": ["security"],
       "checkedOn": "2026-11-26",
       "note": "ISO/IEC 27001:2022 certified. SOC 2 reports are offered but their type isn't named. For PCI DSS Xero is a level 2 merchant (SAQ A), not a Level 1 service provider."

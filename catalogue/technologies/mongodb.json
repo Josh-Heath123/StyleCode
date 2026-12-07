@@ -629,7 +629,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "soc2-type2", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "soc2-type2", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["trust-iso", "trust-soc", "trust-pci", "trust-hipaa"],
       "note": "For Atlas. A BAA comes with self-service accounts and is asked for under an order form. PCI DSS is claimed as a service provider, but no level is given, so it is not recorded as Level 1.",
       "checkedOn": "2026-11-26"

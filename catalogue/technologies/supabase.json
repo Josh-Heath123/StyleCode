@@ -136,7 +136,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["soc2-type2", "hipaa-baa", "iso-27001"],
+      "value": {
+        "held": ["soc2-type2", "hipaa-baa", "iso-27001"],
+        "notHeld": []
+      },
       "sources": ["security"],
       "checkedOn": "2026-11-24",
       "note": "Covers the hosted platform. The same page says it is HIPAA compliant once a BAA is signed (Team and Enterprise customers) and ISO 27001 certified."

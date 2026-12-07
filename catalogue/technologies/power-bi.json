@@ -303,7 +303,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "soc2-type2", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "soc2-type2", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["ms-iso-27001", "ms-soc-2", "ms-pci-dss", "ms-hipaa"],
       "note": "The Power BI cloud service is in scope on each page. It is in the PCI DSS scope too, but the Level 1 service provider statement names only Azure, OneDrive, SharePoint and Azure Communication Services.",
       "checkedOn": "2026-11-26"

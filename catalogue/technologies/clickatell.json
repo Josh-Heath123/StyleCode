@@ -51,7 +51,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "soc2-type2"],
+      "value": {
+        "held": ["iso-27001", "soc2-type2"],
+        "notHeld": []
+      },
       "sources": ["security-compliance"],
       "checkedOn": "2026-11-26",
       "note": "Shown as badges. The page also shows PCI DSS without a level, GDPR, CCPA and CPRA, and POPIA; it states no Level 1 service provider status or HIPAA agreement."

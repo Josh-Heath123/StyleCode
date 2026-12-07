@@ -233,7 +233,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001"],
+      "value": {
+        "held": ["iso-27001"],
+        "notHeld": []
+      },
       "sources": ["privacy"],
       "note": "Every Firebase service is listed under ISO 27001. SOC 2 is also named, but the page gives no type, so it is not recorded as Type II. No PCI DSS or HIPAA claim.",
       "checkedOn": "2026-11-26"

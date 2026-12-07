@@ -219,7 +219,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "pci-dss-l1-service-provider", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "pci-dss-l1-service-provider", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["iso-27001", "soc", "pci", "hipaa"],
       "note": "Certified to ISO/IEC 27001:2022 and as a PCI DSS Level 1 service provider; offers a standard BAA. The SOC page names a 12-month SOC 2 report but not its type, so soc2-type2 is not listed. In-scope services are listed separately.",
       "checkedOn": "2026-11-26"

@@ -34,8 +34,11 @@ export type FactValue =
   | { kind: 'regions'; value: { country: CountryCode; region: string }[] }
   /** Where a business can sign up and use it, as its source says: the countries, or everywhere except some. */
   | { kind: 'available-in'; value: { countries: CountryCode[] } | { everywhereExcept: CountryCode[] } }
-  /** The compliance its own trust page claims, from decision 7's list; empty when that page claims none of them. */
-  | { kind: 'compliance'; value: Compliance[] }
+  /**
+   * Claims, not a full list (decision 29): `held` is what the vendor's own pages claim; `notHeld` only what a vendor's
+   * own page says it doesn't hold. Anything in neither is unknown. At least one of the two isn't empty.
+   */
+  | { kind: 'compliance'; value: { held: Compliance[]; notHeld: Compliance[] } }
   | { kind: 'host-runtimes'; value: Runtime[] }
   /** The catalogue's databases the host offers as a managed service. */
   | { kind: 'host-databases'; value: TechnologyId[] }
@@ -72,10 +75,10 @@ export interface CountryGroup {
   checkedOn: CalendarDate;
 }
 
-/** The officially assigned ISO 3166-1 alpha-2 codes (decision 27). */
+/** The officially assigned ISO 3166-1 alpha-2 codes (decisions 27 and 29), from one or more official sources. */
 export interface Countries {
   codes: CountryCode[];
-  source: Source;
+  sources: Source[];
   checkedOn: CalendarDate;
   note?: string;
 }

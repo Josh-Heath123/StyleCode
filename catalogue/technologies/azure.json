@@ -266,7 +266,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "soc2-type2", "pci-dss-l1-service-provider", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "soc2-type2", "pci-dss-l1-service-provider", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["compliance", "iso27001", "soc2", "pcidss", "hipaa"],
       "checkedOn": "2026-11-24",
       "note": "The type, level and agreement are on the offering pages: SOC 2 Type 2 (soc2), ISO/IEC 27001 (iso27001), PCI DSS Service Provider Level 1 (pcidss), Business Associate Agreements (hipaa)."

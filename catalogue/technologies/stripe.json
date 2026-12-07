@@ -104,7 +104,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["pci-dss-l1-service-provider", "soc2-type2"],
+      "value": {
+        "held": ["pci-dss-l1-service-provider", "soc2-type2"],
+        "notHeld": []
+      },
       "sources": ["security"],
       "checkedOn": "2026-11-24",
       "note": "SOC 2 Type II reports are produced yearly and given on request."

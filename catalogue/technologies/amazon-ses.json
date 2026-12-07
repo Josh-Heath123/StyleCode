@@ -211,7 +211,10 @@
     },
     {
       "kind": "compliance",
-      "value": ["iso-27001", "pci-dss-l1-service-provider", "hipaa-baa"],
+      "value": {
+        "held": ["iso-27001", "pci-dss-l1-service-provider", "hipaa-baa"],
+        "notHeld": []
+      },
       "sources": ["iso-certified", "pci-scope", "pci-faq", "hipaa", "soc-faq"],
       "checkedOn": "2026-11-26",
       "note": "SES is listed in scope for ISO/IEC 27001 and PCI DSS (AWS is a Level 1 service provider) and as HIPAA eligible under an AWS BAA. The SOC page names a 12-month SOC 2 report but not its type, so soc2-type2 is not listed."
