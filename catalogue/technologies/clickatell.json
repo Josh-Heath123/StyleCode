@@ -7,7 +7,7 @@
     "smsoverview": {
       "title": "SMS Overview",
       "publisher": "Clickatell",
-      "url": "https://help.clickatell.com/sms/getting-started/sms-overview.md"
+      "url": "https://help.clickatell.com/sms/getting-started/sms-overview"
     },
     "pricing": {
       "title": "SMS Pricing by Country | Bulk SMS Rates & Calculator | Clickatell",
@@ -47,7 +47,7 @@
       "kind": "managed-service",
       "value": true,
       "sources": ["smsoverview"],
-      "checkedOn": "2026-11-24"
+      "checkedOn": "2026-12-07"
     },
     {
       "kind": "compliance",
