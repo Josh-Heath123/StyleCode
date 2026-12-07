@@ -15,7 +15,7 @@ import { removeEngagement, removeFinding, removeSession } from './findings.ts';
 import { sampleWorkspace, T3 } from './fixtures.ts';
 import type { CompanyWorkspace, ConstraintSpec } from './types.ts';
 import { validateWorkspace } from './validate.ts';
-import { parseWorkspace, sharedIds } from './index.ts';
+import { checkBeforeSave, parseWorkspace, sharedIds } from './index.ts';
 
 /** Technical constraints in the model (Workspace Phase 5, WP5; decisions 12 and 20). */
 const loaded = validateCatalogue(readCatalogueFiles('catalogue').files, latestToday());
@@ -24,7 +24,7 @@ const catalogue: Catalogue = loaded.catalogue;
 const T4 = '2026-11-04T12:00:00.000Z';
 const T5 = '2026-11-04T13:00:00.000Z';
 
-const codes = (ws: CompanyWorkspace) => validateWorkspace(ws, { catalogue }).map((p) => p.code);
+const codes = (ws: CompanyWorkspace) => validateWorkspace(ws).map((p) => p.code);
 
 function add(ws: CompanyWorkspace, spec: ConstraintSpec, findingIds: string[] = [], at = T4) {
   const input: NewConstraint = { engagementId: 'en_1', spec, findingIds };
@@ -296,14 +296,53 @@ describe('the validator’s rules for constraints', () => {
     expect(codes(workspace)).toEqual(['constraint.engagement']);
   });
 
-  it('checks a named technology, country and group against the catalogue it’s given', () => {
+  it('reads and saves a constraint naming what the catalogue doesn’t have, checking only its shape (ADR-0010)', () => {
     const { workspace, id } = add(sampleWorkspace(), { type: 'must-not-use', technology: 'firebase' });
     const c = workspace.constraints[id];
-    c.spec = { type: 'must-not-use', technology: 'gone-from-the-catalogue' };
+    // Removed from the catalogue since, or entered with a newer one.
+    for (const spec of [
+      { type: 'must-not-use', technology: 'gone-from-the-catalogue' },
+      { type: 'works-in', country: 'XQ' },
+      { type: 'data-stays-in', countries: [], groups: ['gone'] },
+    ] as ConstraintSpec[]) {
+      c.spec = spec;
+      c.created = { ...c.created, spec };
+      expect(codes(workspace)).toEqual([]);
+      expect(checkBeforeSave(workspace)).toEqual({ ok: true });
+    }
+    // A name of the wrong shape is still refused.
+    c.spec = { type: 'must-not-use', technology: 'Not An Id' };
     c.created = { ...c.created, spec: c.spec };
     expect(codes(workspace)).toEqual(['constraint.spec']);
-    // Without the catalogue, only the shape is checked.
-    expect(validateWorkspace(workspace).map((p) => p.code)).toEqual([]);
+  });
+
+  it('checks a name against the catalogue only when a constraint is added or its spec changed (ADR-0010)', () => {
+    const gone: ConstraintSpec = { type: 'must-not-use', technology: 'gone-from-the-catalogue' };
+    const ws = sampleWorkspace();
+    expect(addConstraint(ws, { engagementId: 'en_1', spec: gone, findingIds: [] }, 'Sam Consultant', T4, catalogue)).toEqual({
+      ok: false,
+      error: 'Choose a technology in the catalogue.',
+    });
+    const { workspace, id } = add(ws, { type: 'must-not-use', technology: 'firebase' });
+    expect(editConstraint(workspace, id, { spec: gone }, 'Sam Consultant', T5, catalogue)).toEqual({
+      ok: false,
+      error: 'Choose a technology in the catalogue.',
+    });
+    // One already naming it keeps it, and its findings can still change.
+    const c = workspace.constraints[id];
+    c.spec = gone;
+    c.created = { ...c.created, spec: gone };
+    const linked = editConstraint(workspace, id, { spec: gone, findingIds: ['fd_peak'] }, 'Sam Consultant', T5, catalogue);
+    expect(linked.ok).toBe(true);
+    if (linked.ok) expect(linked.value.constraints[id]).toMatchObject({ spec: gone, findingIds: ['fd_peak'] });
+  });
+
+  it('asks a compliance claim of one service part, or of every one', () => {
+    const problem = (spec: unknown) => specProblem(spec, catalogue);
+    expect(problem({ type: 'compliance', compliance: 'iso-27001', part: 'hosting' })).toBeNull();
+    expect(problem({ type: 'compliance', compliance: 'iso-27001', part: 'payments' })).toBeNull();
+    expect(problem({ type: 'compliance', compliance: 'iso-27001', part: 'mobile-app' })).toMatch(/runs as a service/);
+    expect(problem({ type: 'compliance', compliance: 'iso-27001', part: 'nowhere' })).toMatch(/runs as a service/);
   });
 
   it('refuses the same constraint twice in an engagement', () => {

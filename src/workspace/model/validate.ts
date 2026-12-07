@@ -20,7 +20,6 @@ import {
   wordingIssues,
   type ConsentTerms,
 } from './consent.ts';
-import type { Catalogue } from '../../catalogue/types.ts';
 import { specProblem } from './constraints.ts';
 import { isInRecord } from './findings.ts';
 import { MAX_RECORDING_MS } from './recordings.ts';
@@ -85,10 +84,11 @@ const oneOf = <T extends string>(list: readonly T[], value: unknown): value is T
  * Every problem in a workspace. An empty list means the workspace is valid.
  * The input is assumed to have the workspace's top-level shape (see `parseWorkspace`).
  *
- * With `catalogue`, what a constraint names (a technology, a country, a group) must be in it (Workspace Phase 5,
- * WP5). The workspace server always gives it; without it, only a constraint's shape is checked.
+ * What a constraint names (a technology, a country, a group) is checked only for its shape, never against a catalogue,
+ * so a client's file never goes read-only because a catalogue no longer has, or doesn't yet have, what it names
+ * (ADR-0010). Adding or changing a constraint checks it against the catalogue (`addConstraint`, `editConstraint`).
  */
-export function validateWorkspace(ws: CompanyWorkspace, options: { catalogue?: Catalogue } = {}): Problem[] {
+export function validateWorkspace(ws: CompanyWorkspace): Problem[] {
   const problems: Problem[] = [];
   const report: Report = (code, message, map, id) => problems.push({ code, message, where: id ? { map, id } : { map } });
 
@@ -107,7 +107,7 @@ export function validateWorkspace(ws: CompanyWorkspace, options: { catalogue?: C
   checkFiles(ws, report);
   checkFindings(ws, report);
   checkRelations(ws, report);
-  checkConstraints(ws, report, options.catalogue);
+  checkConstraints(ws, report);
   for (const id of Object.keys(ws.architectures))
     report('architecture.unsupported', 'Kept architectures come with a later version of StyleCode.', 'architectures', id);
   return problems;
@@ -899,16 +899,16 @@ function checkRelations(ws: CompanyWorkspace, report: Report) {
 
 /**
  * An engagement's constraints (Workspace Phase 5, decision 12): each is in an engagement of this workspace, asks one
- * thing of a known type, names only what the catalogue has, rests on findings in its own engagement's record (none
+ * thing of a known type, names things of the right shape, rests on findings in its own engagement's record (none
  * waiting for review), isn't entered twice, and its history leads from what was entered to what it says now.
  */
-function checkConstraints(ws: CompanyWorkspace, report: Report, catalogue: Catalogue | undefined) {
+function checkConstraints(ws: CompanyWorkspace, report: Report) {
   const seen = new Set<string>();
   for (const c of Object.values(ws.constraints)) {
     const bad = (code: string, message: string) => report(code, message, 'constraints', c.id);
     if (!get(ws.engagements, c.engagementId))
       bad('ref.missing', 'A constraint belongs to an engagement that is not in this workspace.');
-    const problem = specProblem(c.spec, catalogue);
+    const problem = specProblem(c.spec);
     if (problem) bad('constraint.spec', problem);
     if (!Array.isArray(c.findingIds) || !c.findingIds.every(isId)) {
       bad('field.type', "A constraint's findings must be a list of ids.");

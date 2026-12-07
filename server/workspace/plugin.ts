@@ -1,9 +1,6 @@
-import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { loadCatalogue } from '../../scripts/catalogue-plugin.ts';
 import { claimDataFolder, prepareDataFolder, type WorkspaceMode } from './folder.ts';
 import { createWorkspaceHandler } from './handler.ts';
-import { WorkspaceStore } from './store.ts';
 
 /**
  * Adds the workspace routes (/api/workspace/…) to Vite's dev server and to
@@ -20,9 +17,7 @@ export function stylecodeWorkspace(): Plugin {
   const mount = (mode: WorkspaceMode, middlewares: { use: (path: string, fn: unknown) => void }) => {
     const folder = prepareDataFolder(mode, root);
     claimDataFolder(folder.path);
-    // What a constraint names is checked against the shipped catalogue, read and checked once (Workspace Phase 5, WP5).
-    const catalogue = loadCatalogue(resolve(root, 'catalogue'));
-    middlewares.use('/api/workspace', createWorkspaceHandler(folder, new WorkspaceStore(folder.path, { catalogue })));
+    middlewares.use('/api/workspace', createWorkspaceHandler(folder));
     const where = `StyleCode data folder: ${folder.path}`;
     console.log(
       folder.cloudService

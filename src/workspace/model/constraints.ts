@@ -4,10 +4,12 @@
  * deletes it. Every change is kept in its history, as a finding's is. Pure: each function returns a new workspace or
  * the reason it refuses, so the caller can make it an undoable step.
  *
- * What a constraint names (a technology, a country, a group, a language) is checked against the catalogue it's given.
+ * Adding or changing a constraint checks what it names (a technology, a country, a group) against the catalogue.
+ * Reading and saving check only its shape, so a client's file never goes read-only because a catalogue no longer has,
+ * or doesn't yet have, something it names (ADR-0010); the engine then says it can't tell.
  */
 import type { Catalogue } from '../../catalogue/types.ts';
-import { COMPLIANCE, LANGUAGES, PARTS } from '../../catalogue/vocabulary.ts';
+import { COMPLIANCE, LANGUAGES, PARTS, SERVICE_PARTS } from '../../catalogue/vocabulary.ts';
 import { isInRecord } from './findings.ts';
 import {
   CONSTRAINT_PLATFORMS,
@@ -25,6 +27,7 @@ import { createId, fail, get, isNonEmptyText, ok, type Result } from './util.ts'
 export const MAX_SUPPORTED_MONTHS = 120;
 
 const COUNTRY = /^[A-Z]{2}$/;
+/** A technology's or a group's id: lower case words joined by hyphens. */
 const TECHNOLOGY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
@@ -46,17 +49,20 @@ const FIELDS: Record<ConstraintSpec['type'], readonly string[]> = {
   'must-not-use': ['technology'],
   supported: ['months'],
 };
+/** Fields a type may leave out. */
+const OPTIONAL: Partial<Record<ConstraintSpec['type'], readonly string[]>> = { compliance: ['part'] };
 
 /**
- * What's wrong with a constraint's spec, or null. Without a catalogue, only the shape is checked; with one, every
- * technology, country and group it names must be in it, and a must-use part must be one the technology fills.
+ * What's wrong with a constraint's spec, or null. Without a catalogue, only the shape is checked, as reading and saving
+ * do; with one, as adding or changing does, every technology, country and group it names must be in it, and a
+ * must-use part must be one the technology fills.
  */
 export function specProblem(spec: unknown, catalogue?: Catalogue): string | null {
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return 'A constraint needs a type.';
   const s = spec as Record<string, unknown>;
   if (!oneOf(CONSTRAINT_TYPES, s.type)) return 'A constraint has an unknown type.';
   const type = s.type as ConstraintSpec['type'];
-  const extra = Object.keys(s).filter((k) => k !== 'type' && !FIELDS[type].includes(k));
+  const extra = Object.keys(s).filter((k) => k !== 'type' && !FIELDS[type].includes(k) && !OPTIONAL[type]?.includes(k));
   if (extra.length) return `A constraint has a field it doesn't use: ${extra.join(', ')}.`;
   for (const field of FIELDS[type]) if (!(field in s)) return `A constraint is missing its ${field}.`;
 
@@ -79,14 +85,20 @@ export function specProblem(spec: unknown, catalogue?: Catalogue): string | null
       if (!s.countries.every(country) || !unique(s.countries))
         return 'Each country is an ISO 3166-1 code in the catalogue, named once.';
       const groups = catalogue?.groups.map((g) => g.id);
-      if (!s.groups.every((g) => typeof g === 'string' && (!groups || groups.includes(g))) || !unique(s.groups))
+      if (
+        !s.groups.every((g) => typeof g === 'string' && TECHNOLOGY.test(g) && (!groups || groups.includes(g))) ||
+        !unique(s.groups)
+      )
         return 'Each group is one of the catalogue’s, named once.';
       return null;
     }
     case 'works-in':
       return country(s.country) ? null : 'Choose a country: an ISO 3166-1 code in the catalogue.';
     case 'compliance':
-      return oneOf(COMPLIANCE, s.compliance) ? null : 'Choose a compliance claim from the catalogue’s list.';
+      if (!oneOf(COMPLIANCE, s.compliance)) return 'Choose a compliance claim from the catalogue’s list.';
+      return s.part === undefined || oneOf(SERVICE_PARTS, s.part)
+        ? null
+        : 'A compliance claim is asked of a part that runs as a service: hosting, a database, sign-in, reporting or an integration.';
     case 'licence':
       return oneOf(['open-source', 'no-strong-copyleft'], s.licence) ? null : 'Choose open source only, or no strong copyleft.';
     case 'hosting-model':
@@ -206,10 +218,15 @@ export function editConstraint(
   const changes: ConstraintChange[] = [];
   let next: Constraint = constraint;
   if (edits.spec !== undefined) {
-    const problem = specProblem(edits.spec, catalogue);
+    // An unchanged spec isn't checked against the catalogue: one naming what this catalogue no longer has can still
+    // have its findings changed (ADR-0010).
+    const shape = specProblem(edits.spec);
+    if (shape) return fail(shape);
+    const unchanged = same(normalSpec(edits.spec), constraint.spec);
+    const problem = unchanged ? null : specProblem(edits.spec, catalogue);
     if (problem) return fail(problem);
     const spec = normalSpec(edits.spec);
-    if (!same(spec, constraint.spec)) {
+    if (!unchanged) {
       const twin = duplicateProblem(ws, constraint.engagementId, spec, id);
       if (twin) return fail(twin);
       changes.push({ field: 'spec', from: constraint.spec, to: spec, by: consultant, at });

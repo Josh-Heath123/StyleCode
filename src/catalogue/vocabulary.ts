@@ -23,6 +23,21 @@ export type Part = (typeof PARTS)[number];
 /** The parts shown together under "Integrations" (decision 6). */
 export const INTEGRATION_PARTS: readonly Part[] = ['payments', 'accounting', 'messaging', 'email'];
 
+/**
+ * Parts that run as a service rather than as code the team builds: the place and compliance rules ask of these
+ * (Workspace Phase 5, decision 12), and a compliance constraint may name one of them.
+ */
+export const SERVICE_PARTS: readonly Part[] = [
+  'database',
+  'hosting',
+  'authentication',
+  'payments',
+  'accounting',
+  'messaging',
+  'email',
+  'data-reporting',
+];
+
 /** The kinds of fact (decision 7, with decision 27's place and compliance facts in place of a single country's). */
 export const FACT_KINDS = [
   'licence',

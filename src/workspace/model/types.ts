@@ -580,8 +580,8 @@ export interface ConsentRecord {
 /**
  * What a constraint asks, from a fixed list of types (decision 12). Places are ISO 3166-1 alpha-2 codes and groups
  * the catalogue's (`catalogue/groups`); technologies, languages, compliance and parts are the catalogue's vocabulary
- * (`src/catalogue/vocabulary.ts`), as plain strings here so the model needs no catalogue to be read. The validator
- * checks them against the catalogue it's given.
+ * (`src/catalogue/vocabulary.ts`), as plain strings here so the model needs no catalogue to be read. Reading and
+ * saving check only their shape; adding or changing a constraint checks them against the catalogue (ADR-0010).
  */
 export type ConstraintSpec =
   /** Must run on these platforms: the web, Android, iOS. */
@@ -592,8 +592,11 @@ export type ConstraintSpec =
   | { type: 'data-stays-in'; countries: string[]; groups: string[] }
   /** The business works in this country: hosted services and integrations must be offered there. */
   | { type: 'works-in'; country: string }
-  /** Hosting and hosted services claim this compliance (decision 7's list). */
-  | { type: 'compliance'; compliance: string }
+  /**
+   * Hosting and hosted services claim this compliance (decision 7's list); with `part`, only that part's options
+   * (one of the service parts) must.
+   */
+  | { type: 'compliance'; compliance: string; part?: string }
   /** Open source only, or no strong copyleft licence. */
   | { type: 'licence'; licence: 'open-source' | 'no-strong-copyleft' }
   /** Services that can be self-hosted, or managed services only. */

@@ -1,4 +1,3 @@
-import type { Catalogue } from '../../catalogue/types.ts';
 import {
   ENTITY_MAPS,
   WORKSPACE_FORMAT,
@@ -271,7 +270,7 @@ function toVersion7(ws: Record<string, unknown>): Record<string, unknown> {
  * `timeZone` is the zone a version 1 workspace's sessions are given; it
  * defaults to the computer's.
  */
-export function parseWorkspace(input: unknown, options: { timeZone?: string; catalogue?: Catalogue } = {}): ParseWorkspaceResult {
+export function parseWorkspace(input: unknown, options: { timeZone?: string } = {}): ParseWorkspaceResult {
   const refuse = (error: string): ParseWorkspaceResult => ({ ok: false, error });
   if (!input || typeof input !== 'object') return refuse('This is not a StyleCode workspace.');
   let raw = input as Record<string, unknown>;
@@ -308,7 +307,7 @@ export function parseWorkspace(input: unknown, options: { timeZone?: string; cat
   const workspace = view as unknown as CompanyWorkspace;
   let problems: Problem[];
   try {
-    problems = [...unreadable, ...validateWorkspace(workspace, { catalogue: options.catalogue })];
+    problems = [...unreadable, ...validateWorkspace(workspace)];
   } catch {
     // The validator is written for any object shape; this is a last line of defence.
     return refuse('The workspace could not be read.');
@@ -321,11 +320,8 @@ export function parseWorkspace(input: unknown, options: { timeZone?: string; cat
  * Checks a workspace before it is saved. A workspace with any problem is never
  * written, so a problem can't be saved over the last good copy.
  */
-export function checkBeforeSave(
-  ws: CompanyWorkspace,
-  catalogue?: Catalogue,
-): { ok: true } | { ok: false; error: string; problems: Problem[] } {
-  const problems = validateWorkspace(ws, { catalogue });
+export function checkBeforeSave(ws: CompanyWorkspace): { ok: true } | { ok: false; error: string; problems: Problem[] } {
+  const problems = validateWorkspace(ws);
   if (!problems.length) return { ok: true };
   return {
     ok: false,
