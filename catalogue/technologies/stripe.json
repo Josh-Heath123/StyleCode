@@ -85,7 +85,7 @@
       },
       "sources": ["global"],
       "checkedOn": "2026-12-07",
-      "note": "India and Indonesia are marked Preview. Côte d'Ivoire, Ghana, Kenya, Nigeria and South Africa are marked Extended network and link to Paystack, so a business there signs up with Paystack, not Stripe; they are left out."
+      "note": "India and Indonesia are marked Preview. Five countries are marked Extended network and left out. Ghana, Kenya, Nigeria and South Africa link to Paystack, which serves them. Côte d'Ivoire also links to Paystack, but Paystack's own pages disagree on whether it serves it (see Paystack)."
     },
     {
       "kind": "sdks",
