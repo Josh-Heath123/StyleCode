@@ -6,20 +6,26 @@
  */
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import type { Catalogue } from '../src/catalogue/types.ts';
 import { latestToday, validateCatalogue } from '../src/catalogue/validate.ts';
 import { readCatalogueFiles } from './catalogue-files.ts';
 
 export const CATALOGUE_MODULE = 'virtual:stylecode-catalogue';
 const RESOLVED = `\0${CATALOGUE_MODULE}`;
 
-/** The module's code for the catalogue in `root`, or an error listing every problem. */
-export function catalogueModule(root: string, today = latestToday()): string {
+/** The checked catalogue in `root`, or an error listing every problem. The workspace server checks constraints with it. */
+export function loadCatalogue(root: string, today = latestToday()): Catalogue {
   const { files, problems } = readCatalogueFiles(root);
   const result = validateCatalogue(files, today);
   const all = [...problems, ...(result.ok ? [] : result.problems)];
   if (all.length > 0 || !result.ok)
     throw new Error(`The catalogue in ${root} has ${all.length} problem(s):\n${all.map((p) => `  ${p}`).join('\n')}`);
-  return `export default ${JSON.stringify(result.catalogue)};\n`;
+  return result.catalogue;
+}
+
+/** The module's code for the catalogue in `root`, or an error listing every problem. */
+export function catalogueModule(root: string, today = latestToday()): string {
+  return `export default ${JSON.stringify(loadCatalogue(root, today))};\n`;
 }
 
 export function stylecodeCatalogue(): Plugin {

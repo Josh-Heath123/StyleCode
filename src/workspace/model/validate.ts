@@ -20,6 +20,8 @@ import {
   wordingIssues,
   type ConsentTerms,
 } from './consent.ts';
+import type { Catalogue } from '../../catalogue/types.ts';
+import { specProblem } from './constraints.ts';
 import { isInRecord } from './findings.ts';
 import { MAX_RECORDING_MS } from './recordings.ts';
 import { unsureWordsFit } from './transcripts.ts';
@@ -41,6 +43,9 @@ import {
   type AudioDetails,
   type CompanyWorkspace,
   type ConsentRecord,
+  type Constraint,
+  type ConstraintChange,
+  CONSTRAINT_FIELDS,
   type EntityMap,
   type Evidence,
   type FactQuote,
@@ -79,8 +84,11 @@ const oneOf = <T extends string>(list: readonly T[], value: unknown): value is T
 /**
  * Every problem in a workspace. An empty list means the workspace is valid.
  * The input is assumed to have the workspace's top-level shape (see `parseWorkspace`).
+ *
+ * With `catalogue`, what a constraint names (a technology, a country, a group) must be in it (Workspace Phase 5,
+ * WP5). The workspace server always gives it; without it, only a constraint's shape is checked.
  */
-export function validateWorkspace(ws: CompanyWorkspace): Problem[] {
+export function validateWorkspace(ws: CompanyWorkspace, options: { catalogue?: Catalogue } = {}): Problem[] {
   const problems: Problem[] = [];
   const report: Report = (code, message, map, id) => problems.push({ code, message, where: id ? { map, id } : { map } });
 
@@ -99,6 +107,9 @@ export function validateWorkspace(ws: CompanyWorkspace): Problem[] {
   checkFiles(ws, report);
   checkFindings(ws, report);
   checkRelations(ws, report);
+  checkConstraints(ws, report, options.catalogue);
+  for (const id of Object.keys(ws.architectures))
+    report('architecture.unsupported', 'Kept architectures come with a later version of StyleCode.', 'architectures', id);
   return problems;
 }
 
@@ -619,8 +630,13 @@ function checkProvenance(p: Provenance | undefined, map: EntityMap, id: string, 
     }
   } else if (kind === 'calculated') {
     const c = p as Extract<Provenance, { kind: 'calculated' }>;
-    if (!isNonEmptyText(c.engine) || !isNonEmptyText(c.engineVersion))
-      report('provenance.calculated', 'A calculated result names its engine and version.', map, id);
+    const catalogueVersion = (c as { catalogueVersion?: unknown }).catalogueVersion;
+    if (
+      !isNonEmptyText(c.engine) ||
+      !isNonEmptyText(c.engineVersion) ||
+      !(catalogueVersion === null || (Number.isInteger(catalogueVersion) && (catalogueVersion as number) >= 1))
+    )
+      report('provenance.calculated', 'A calculated result names its engine, its version and the catalogue’s.', map, id);
   } else if (kind !== 'said-in-session' && kind !== 'consultant' && kind !== 'ai-suggested') {
     report('field.value', 'Unknown provenance.', map, id);
   }
@@ -879,6 +895,82 @@ function checkRelations(ws: CompanyWorkspace, report: Report) {
     if (!isNonEmptyText(r.createdBy) || !isTimestamp(r.createdAt))
       report('field.value', 'A link says who made it and when.', 'relations', r.id);
   }
+}
+
+/**
+ * An engagement's constraints (Workspace Phase 5, decision 12): each is in an engagement of this workspace, asks one
+ * thing of a known type, names only what the catalogue has, rests on findings in its own engagement's record (none
+ * waiting for review), isn't entered twice, and its history leads from what was entered to what it says now.
+ */
+function checkConstraints(ws: CompanyWorkspace, report: Report, catalogue: Catalogue | undefined) {
+  const seen = new Set<string>();
+  for (const c of Object.values(ws.constraints)) {
+    const bad = (code: string, message: string) => report(code, message, 'constraints', c.id);
+    if (!get(ws.engagements, c.engagementId))
+      bad('ref.missing', 'A constraint belongs to an engagement that is not in this workspace.');
+    const problem = specProblem(c.spec, catalogue);
+    if (problem) bad('constraint.spec', problem);
+    if (!Array.isArray(c.findingIds) || !c.findingIds.every(isId)) {
+      bad('field.type', "A constraint's findings must be a list of ids.");
+    } else {
+      if (new Set(c.findingIds).size !== c.findingIds.length) bad('constraint.findings', 'A finding is linked twice.');
+      for (const id of c.findingIds) {
+        const finding = get(ws.findings, id);
+        if (!finding) bad('ref.missing', 'A constraint rests on a finding that is not in this workspace.');
+        else if (finding.engagementId !== c.engagementId)
+          bad('constraint.engagement', 'A constraint rests only on findings of its own engagement.');
+        else if (!isInRecord(finding)) bad('constraint.pending', 'A constraint can’t rest on a finding waiting for review.');
+      }
+    }
+    if (!problem) {
+      const key = `${String(c.engagementId)}\u0000${JSON.stringify(c.spec)}`;
+      if (seen.has(key)) bad('constraint.duplicate', 'The engagement has the same constraint twice.');
+      seen.add(key);
+    }
+    checkConstraintHistory(c, bad);
+    checkTimes(c, 'constraints', report);
+  }
+}
+
+/** Replaying a constraint's history from what was entered gives what it says now; StyleCode only unlinks deleted findings. */
+function checkConstraintHistory(c: Constraint, bad: (code: string, message: string) => void) {
+  const created = c.created as Constraint['created'] | undefined;
+  if (!created || !isNonEmptyText(created.by) || !Array.isArray(created.findingIds) || !created.spec)
+    return bad('constraint.created', 'A constraint says what was entered and by whom.');
+  if (!Array.isArray(c.history)) return bad('field.type', "A constraint's history must be a list.");
+  const current: Record<string, unknown> = { spec: created.spec, findingIds: created.findingIds };
+  let previous = -Infinity;
+  for (const change of c.history as ConstraintChange[]) {
+    if (
+      !change ||
+      !oneOf(CONSTRAINT_FIELDS, change.field) ||
+      !isTimestamp(change.at) ||
+      !(change.by === null || isNonEmptyText(change.by))
+    ) {
+      bad('constraint.history', 'Each change to a constraint says what changed, who changed it and when.');
+      continue;
+    }
+    if (time(change.at) < previous) bad('constraint.history', 'Changes to a constraint are in date order.');
+    previous = time(change.at);
+    if (sameValue(change.from, change.to)) bad('constraint.history', 'A recorded change changes something.');
+    if (!sameValue(current[change.field], change.from))
+      bad('constraint.history', `The history of the constraint's ${change.field} doesn't follow on from its previous value.`);
+    if (change.by === null) {
+      const from = change.from as unknown;
+      const to = change.to as unknown;
+      const unlinksOnly =
+        change.field === 'findingIds' &&
+        Array.isArray(from) &&
+        Array.isArray(to) &&
+        to.length < from.length &&
+        to.every((id) => from.includes(id));
+      if (!unlinksOnly)
+        bad('constraint.history', 'Only the consultant changes a constraint, except to unlink a deleted finding.');
+    }
+    current[change.field] = change.to;
+  }
+  for (const field of CONSTRAINT_FIELDS)
+    if (!sameValue(current[field], c[field])) bad('constraint.history', `The constraint's ${field} doesn't match its history.`);
 }
 
 function checkTimes(

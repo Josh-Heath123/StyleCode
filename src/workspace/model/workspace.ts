@@ -1,3 +1,4 @@
+import type { Catalogue } from '../../catalogue/types.ts';
 import {
   ENTITY_MAPS,
   WORKSPACE_FORMAT,
@@ -25,6 +26,8 @@ export const ID_PREFIX = {
   files: 'fi',
   findings: 'fd',
   relations: 're',
+  constraints: 'cn',
+  architectures: 'ar',
 } as const;
 
 /** A new, empty workspace for a company. */
@@ -58,6 +61,8 @@ export function createWorkspace(
     files: {},
     findings: {},
     relations: {},
+    constraints: {},
+    architectures: {},
   };
 }
 
@@ -194,6 +199,7 @@ function migrate(raw: Record<string, unknown>, timeZone: string): Record<string,
     ws = { ...ws, version: 5, sessions: mapRecord(ws.sessions, (s) => ('aiStop' in s ? s : { ...s, aiStop: null })) };
   }
   if (ws.version === 5) ws = toVersion6(ws);
+  if (ws.version === 6) ws = toVersion7(ws);
   return ws;
 }
 
@@ -237,6 +243,27 @@ function toVersion6(ws: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Version 7 (Workspace Phase 5, decisions 12, 14 and 20): an engagement's constraints and kept architectures, both
+ * empty, since there were none before; and a calculated provenance's `catalogueVersion`, null, since no earlier
+ * result used the catalogue. A finding or company fact is the only place a provenance is kept.
+ */
+function toVersion7(ws: Record<string, unknown>): Record<string, unknown> {
+  const withCatalogue = (item: Record<string, unknown>) => {
+    const p = item.provenance as Record<string, unknown> | null | undefined;
+    if (!p || typeof p !== 'object' || p.kind !== 'calculated' || 'catalogueVersion' in p) return item;
+    return { ...item, provenance: { ...p, catalogueVersion: null } };
+  };
+  return {
+    ...ws,
+    version: 7,
+    findings: mapRecord(ws.findings, withCatalogue),
+    knowledge: mapRecord(ws.knowledge, withCatalogue),
+    constraints: 'constraints' in ws ? ws.constraints : {},
+    architectures: 'architectures' in ws ? ws.architectures : {},
+  };
+}
+
+/**
  * Reads untrusted workspace data (from disk, or an import), migrating an
  * older version first. Nothing is repaired: a workspace with problems opens
  * read-only, and is never saved as it is.
@@ -244,7 +271,7 @@ function toVersion6(ws: Record<string, unknown>): Record<string, unknown> {
  * `timeZone` is the zone a version 1 workspace's sessions are given; it
  * defaults to the computer's.
  */
-export function parseWorkspace(input: unknown, options: { timeZone?: string } = {}): ParseWorkspaceResult {
+export function parseWorkspace(input: unknown, options: { timeZone?: string; catalogue?: Catalogue } = {}): ParseWorkspaceResult {
   const refuse = (error: string): ParseWorkspaceResult => ({ ok: false, error });
   if (!input || typeof input !== 'object') return refuse('This is not a StyleCode workspace.');
   let raw = input as Record<string, unknown>;
@@ -281,7 +308,7 @@ export function parseWorkspace(input: unknown, options: { timeZone?: string } = 
   const workspace = view as unknown as CompanyWorkspace;
   let problems: Problem[];
   try {
-    problems = [...unreadable, ...validateWorkspace(workspace)];
+    problems = [...unreadable, ...validateWorkspace(workspace, { catalogue: options.catalogue })];
   } catch {
     // The validator is written for any object shape; this is a last line of defence.
     return refuse('The workspace could not be read.');
@@ -294,8 +321,11 @@ export function parseWorkspace(input: unknown, options: { timeZone?: string } = 
  * Checks a workspace before it is saved. A workspace with any problem is never
  * written, so a problem can't be saved over the last good copy.
  */
-export function checkBeforeSave(ws: CompanyWorkspace): { ok: true } | { ok: false; error: string; problems: Problem[] } {
-  const problems = validateWorkspace(ws);
+export function checkBeforeSave(
+  ws: CompanyWorkspace,
+  catalogue?: Catalogue,
+): { ok: true } | { ok: false; error: string; problems: Problem[] } {
+  const problems = validateWorkspace(ws, { catalogue });
   if (!problems.length) return { ok: true };
   return {
     ok: false,

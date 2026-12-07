@@ -11,6 +11,7 @@ import {
   type Problem,
 } from '../../src/workspace/model/index.ts';
 import { createId, isValidId } from '../../src/model/ids.ts';
+import type { Catalogue } from '../../src/catalogue/types.ts';
 import { readWithRetry, renameWithRetry, type RetryOptions } from '../shared/rename.ts';
 import { RequestError } from '../shared/requests.ts';
 
@@ -108,6 +109,11 @@ export interface StoreOptions {
   retry?: RetryOptions;
   /** For tests: the current time. */
   now?: () => Date;
+  /**
+   * The shipped catalogue, so what a constraint names is checked against it (Workspace Phase 5, WP5). The server
+   * always gives it; a test that doesn't checks only a constraint's shape.
+   */
+  catalogue?: Catalogue;
 }
 
 export class WorkspaceStore {
@@ -188,14 +194,14 @@ export class WorkspaceStore {
    * (a backup copied back under another name, say) opens read-only with that
    * problem, so it is never saved under the wrong client.
    */
-  private static parse(bytes: Buffer, companyId: string): ReturnType<typeof parseWorkspace> {
+  private static parse(bytes: Buffer, companyId: string, catalogue: Catalogue | undefined): ReturnType<typeof parseWorkspace> {
     let data: unknown;
     try {
       data = JSON.parse(bytes.toString('utf8'));
     } catch {
       return { ok: false, error: 'The client’s file is damaged and can’t be read.' };
     }
-    const parsed = parseWorkspace(data);
+    const parsed = parseWorkspace(data, { catalogue });
     if (!parsed.ok || parsed.workspace.company.id === companyId) return parsed;
     const problem: Problem = {
       code: 'company.folder',
@@ -220,7 +226,7 @@ export class WorkspaceStore {
       } catch {
         continue; // Not a company folder (or one still being created).
       }
-      const parsed = WorkspaceStore.parse(bytes, entry.name);
+      const parsed = WorkspaceStore.parse(bytes, entry.name, this.options.catalogue);
       if (!parsed.ok) {
         out.push({ id: entry.name, name: null, industry: '', changedAt, access: 'unreadable', activeEngagements: 0 });
         continue;
@@ -276,7 +282,7 @@ export class WorkspaceStore {
       if (!isCompanyNameFree(name, await this.otherNames(null)))
         throw new RequestError(`There is already a client called ${name}.`, 409);
       const workspace = createWorkspace({ ...fields, name }, this.now());
-      const check = checkBeforeSave(workspace);
+      const check = checkBeforeSave(workspace, this.options.catalogue);
       if (!check.ok) throw new ProblemsError(check.error, 422, check.problems);
       const folder = this.folderOf(workspace.company.id);
       await mkdir(folder, { mode: 0o700 }); // Fails if the id is somehow taken.
@@ -291,7 +297,7 @@ export class WorkspaceStore {
   /** Opens a company: editable when valid, read-only with its problems when not. */
   async read(companyId: string): Promise<OpenedWorkspace> {
     const bytes = await this.readCompanyFile(companyId);
-    const parsed = WorkspaceStore.parse(bytes, companyId);
+    const parsed = WorkspaceStore.parse(bytes, companyId, this.options.catalogue);
     if (!parsed.ok) throw new RequestError(parsed.error, 422);
     const revision = revisionOf(bytes);
     if (parsed.access === 'editable') return { ...parsed, revision };
@@ -318,15 +324,15 @@ export class WorkspaceStore {
       if (revisionOf(current) !== baseRevision) {
         throw new RequestError('This client was changed in another window. Reload it to see the latest version.', 409);
       }
-      const onDisk = WorkspaceStore.parse(current, companyId);
+      const onDisk = WorkspaceStore.parse(current, companyId, this.options.catalogue);
       if (!onDisk.ok || onDisk.access !== 'editable') {
         throw new RequestError('This client’s file has problems, so StyleCode won’t save over it.', 409);
       }
-      const parsed = parseWorkspace(input);
+      const parsed = parseWorkspace(input, { catalogue: this.options.catalogue });
       if (!parsed.ok) throw new RequestError(parsed.error, 400);
       const workspace = parsed.workspace;
       if (workspace.company?.id !== companyId) throw new RequestError('The workspace belongs to another client.', 400);
-      const check = checkBeforeSave(workspace);
+      const check = checkBeforeSave(workspace, this.options.catalogue);
       if (!check.ok) throw new ProblemsError(check.error, 422, check.problems);
       if (workspace.company.name === onDisk.workspace.company.name)
         return this.write(companyId, current, onDisk.workspace, workspace, permanent);
@@ -430,7 +436,7 @@ export class WorkspaceStore {
   async remove(companyId: string, confirmName: unknown): Promise<void> {
     const folder = this.folderOf(companyId);
     await this.serial(companyId, async () => {
-      const parsed = WorkspaceStore.parse(await this.readCompanyFile(companyId), companyId);
+      const parsed = WorkspaceStore.parse(await this.readCompanyFile(companyId), companyId, this.options.catalogue);
       const expected = parsed.ok && typeof parsed.workspace.company.name === 'string' ? parsed.workspace.company.name : companyId;
       if (confirmName !== expected) throw new RequestError('The name doesn’t match the client’s name.', 400);
       // Move it out of the list first, so a deletion interrupted by a busy file can't leave half a client.
@@ -471,7 +477,7 @@ export class WorkspaceStore {
     const key = `${companyId}/${id}`;
     const temp = join(dir, `${id}.tmp`);
     const ready = async () => {
-      const parsed = WorkspaceStore.parse(await this.readCompanyFile(companyId), companyId);
+      const parsed = WorkspaceStore.parse(await this.readCompanyFile(companyId), companyId, this.options.catalogue);
       if (!parsed.ok || parsed.access !== 'editable') {
         throw new RequestError('This client’s file has problems, so nothing can be added to it.', 409);
       }
