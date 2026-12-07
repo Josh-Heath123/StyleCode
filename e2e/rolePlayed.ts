@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { ROLE_PLAYED, type RolePlayedEngagement } from '../src/engine/roleplayed.ts';
+import { ROLE_PLAYED, type RolePlayedConstraint, type RolePlayedEngagement } from '../src/engine/roleplayed.ts';
 
 /**
  * A role-played engagement with its constraints (Workspace Phase 5, WP7; `src/engine/roleplayed.ts`): a client of
@@ -19,7 +19,7 @@ export function rolePlayed(key: RolePlayedEngagement['key']): RolePlayedEngageme
 export async function withConstraints(
   page: Page,
   key: RolePlayedEngagement['key'],
-  options: { name?: string; constraints?: boolean } = {},
+  options: { name?: string; constraints?: boolean; extra?: RolePlayedConstraint[] } = {},
 ): Promise<string> {
   const e = rolePlayed(key);
   const name = options.name ?? `${e.company} ${Math.random().toString(36).slice(2, 8)}`;
@@ -55,7 +55,7 @@ export async function withConstraints(
   );
   if (options.constraints !== false)
     ws.constraints = Object.fromEntries(
-      e.constraints.map((c, i) => {
+      [...e.constraints, ...(options.extra ?? [])].map((c, i) => {
         const when = new Date(Date.parse(at) + (10 + i) * 60_000).toISOString();
         return [
           c.id,

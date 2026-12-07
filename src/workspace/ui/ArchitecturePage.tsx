@@ -3,9 +3,9 @@ import { Icon } from '../../ui/Icon';
 import { COMPLIANCE_LABEL, KIND_LABEL, LANGUAGE, PART_GROUPS, PART_LABEL, countryName } from '../../catalogue/describe';
 import { isDue } from '../../catalogue/due';
 import type { Catalogue, Technology } from '../../catalogue/types';
-import { COMPLIANCE, LANGUAGES, type Part } from '../../catalogue/vocabulary';
-import { evaluate, RULES, type Check, type OptionResult, type Verdict } from '../../engine/engine';
-import { checkInWords, constraintInWords, LEGAL_RULES, VERDICT_LABEL } from '../../engine/words';
+import { COMPLIANCE, LANGUAGES, SERVICE_PARTS, type Part } from '../../catalogue/vocabulary';
+import { evaluate, RULES, unknownNames, type Check, type OptionResult, type Verdict } from '../../engine/engine';
+import { checkInWords, constraintInWords, LEGAL_RULES, unknownNamesInWords, VERDICT_LABEL } from '../../engine/words';
 import { addConstraint, constraintsOf, editConstraint, removeConstraint, standing } from '../model/constraints';
 import { isInRecord } from '../model/findings';
 import { STATUS_LABEL } from '../model/labels';
@@ -232,6 +232,7 @@ function ConstraintCard({
     return f ? [f] : [];
   });
   const s = standing(workspace, constraint);
+  const unknown = unknownNames(constraint.spec, catalogue);
   return (
     <li className="ar-constraint" id={`constraint-${constraint.id}`}>
       <div className="ar-constraint-head">
@@ -240,6 +241,11 @@ function ConstraintCard({
           <StandingBadge workspace={workspace} constraint={constraint} />
         </span>
       </div>
+      {unknown.length > 0 && (
+        <p className="ws-help">
+          {unknownNamesInWords(unknown)}, so the options it applies to can’t tell. Change it to name another.
+        </p>
+      )}
       {findings.length > 0 ? (
         <div>
           <p className="ws-help">Rests on:</p>
@@ -456,8 +462,8 @@ function CheckItem({
         <ul className="ar-facts" aria-label="The facts it used">
           {facts.map(({ tech, fact }) => (
             <li key={`${tech.id}-${fact.kind}`}>
-              {tech.name}’s “{KIND_LABEL[fact.kind]}” was checked against <SourceLinks technology={tech} fact={fact} /> on{' '}
-              {formatDay(fact.checkedOn)}.{fact.note && <> Its note: {fact.note}</>}
+              The “{KIND_LABEL[fact.kind]}” fact for {tech.name} was checked against <SourceLinks technology={tech} fact={fact} />{' '}
+              on {formatDay(fact.checkedOn)}.{fact.note && <> Its note: {fact.note}</>}
               {isDue(fact.checkedOn, day) && (
                 <>
                   {' '}
@@ -468,7 +474,7 @@ function CheckItem({
           ))}
           {groups.map((g) => (
             <li key={g.id}>
-              The {g.name}’s {g.members.length} countries were checked against{' '}
+              The {g.members.length} countries of the {g.name} were checked against{' '}
               {g.sources.map((s, i) => (
                 <span key={s.url}>
                   {i > 0 && ' and '}
@@ -505,6 +511,8 @@ interface Draft {
   groups: string[];
   country: string;
   compliance: string;
+  /** The part a compliance claim is asked of; empty for every service. */
+  compliancePart: string;
   licence: 'open-source' | 'no-strong-copyleft';
   model: 'self-hosted' | 'managed';
   languages: string[];
@@ -522,6 +530,7 @@ function draftOf(spec: ConstraintSpec | null, catalogue: Catalogue): Draft {
     groups: [],
     country: '',
     compliance: COMPLIANCE[0],
+    compliancePart: '',
     licence: 'open-source',
     model: 'managed',
     languages: [],
@@ -538,7 +547,7 @@ function draftOf(spec: ConstraintSpec | null, catalogue: Catalogue): Draft {
     case 'works-in':
       return { ...d, country: spec.country };
     case 'compliance':
-      return { ...d, compliance: spec.compliance };
+      return { ...d, compliance: spec.compliance, compliancePart: spec.part ?? '' };
     case 'licence':
       return { ...d, licence: spec.licence };
     case 'hosting-model':
@@ -571,7 +580,9 @@ function specOf(d: Draft): ConstraintSpec {
     case 'works-in':
       return { type: 'works-in', country: d.country };
     case 'compliance':
-      return { type: 'compliance', compliance: d.compliance };
+      return d.compliancePart
+        ? { type: 'compliance', compliance: d.compliance, part: d.compliancePart }
+        : { type: 'compliance', compliance: d.compliance };
     case 'licence':
       return { type: 'licence', licence: d.licence };
     case 'hosting-model':
@@ -638,6 +649,7 @@ function ConstraintDialog({
             set({ technology: e.target.value, part: t?.parts.includes(draft.part as Part) ? draft.part : (t?.parts[0] ?? '') });
           }}
         >
+          {!chosen && <option value={draft.technology}>{draft.technology} (no longer in this catalogue)</option>}
           {technologies.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -675,6 +687,14 @@ function ConstraintDialog({
         <>
           <fieldset className="ws-field ws-fieldset">
             <legend className="ws-label">Groups of countries</legend>
+            {draft.groups
+              .filter((id) => !catalogue.groups.some((g) => g.id === id))
+              .map((id) => (
+                <label key={id} className="ws-choice">
+                  <input type="checkbox" checked onChange={() => set({ groups: toggle(draft.groups, id, false) })} />
+                  <span>{id} (no longer in this catalogue)</span>
+                </label>
+              ))}
             {catalogue.groups.map((g) => (
               <label key={g.id} className="ws-choice">
                 <input
@@ -739,6 +759,9 @@ function ConstraintDialog({
               onChange={(e) => set({ country: e.target.value })}
             >
               <option value="">Choose a country</option>
+              {draft.country && !catalogue.countries.codes.includes(draft.country as never) && (
+                <option value={draft.country}>{draft.country} (no longer in this catalogue)</option>
+              )}
               {countries.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.name}
@@ -767,6 +790,33 @@ function ConstraintDialog({
             </select>
           )}
         </DialogField>
+      );
+      fields = (
+        <>
+          {fields}
+          <DialogField label="Asked of">
+            {(id) => (
+              <select
+                id={id}
+                className="ws-input ws-select"
+                value={draft.compliancePart}
+                onChange={(e) => set({ compliancePart: e.target.value })}
+              >
+                <option value="">Every service</option>
+                {SERVICE_PARTS.map((p) => (
+                  <option key={p} value={p}>
+                    {PART_LABEL[p]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </DialogField>
+          <p className="ws-help">
+            {draft.compliancePart
+              ? `Each option for ${PART_LABEL[draft.compliancePart as Part].toLowerCase()} must claim it, as the vendor runs it.`
+              : 'Hosting, and each service the vendor runs, must claim it.'}
+          </p>
+        </>
       );
       break;
     case 'licence':
@@ -889,6 +939,11 @@ function ConstraintDialog({
       }}
     >
       <NameField consultant={consultant} value={typedName} onChange={setTypedName} />
+      {editing && unknownNames(editing.spec, catalogue).length > 0 && (
+        <p className="ws-help">
+          {unknownNamesInWords(unknownNames(editing.spec, catalogue))}. Keep it to change only its findings, or choose another.
+        </p>
+      )}
       <DialogField label="Type">
         {(id) => (
           <select
