@@ -41,7 +41,6 @@
           "BR",
           "BG",
           "CA",
-          "CI",
           "HR",
           "CY",
           "CZ",
@@ -50,7 +49,6 @@
           "FI",
           "FR",
           "DE",
-          "GH",
           "GI",
           "GR",
           "HK",
@@ -60,7 +58,6 @@
           "IE",
           "IT",
           "JP",
-          "KE",
           "LV",
           "LI",
           "LT",
@@ -70,7 +67,6 @@
           "MX",
           "NL",
           "NZ",
-          "NG",
           "NO",
           "PL",
           "PT",
@@ -78,7 +74,6 @@
           "SG",
           "SK",
           "SI",
-          "ZA",
           "ES",
           "SE",
           "CH",
@@ -89,8 +84,8 @@
         ]
       },
       "sources": ["global"],
-      "checkedOn": "2026-11-24",
-      "note": "India and Indonesia are marked Preview; Côte d'Ivoire, Ghana, Kenya, Nigeria and South Africa are marked Extended network."
+      "checkedOn": "2026-12-07",
+      "note": "India and Indonesia are marked Preview. Côte d'Ivoire, Ghana, Kenya, Nigeria and South Africa are marked Extended network and link to Paystack, so a business there signs up with Paystack, not Stripe; they are left out."
     },
     {
       "kind": "sdks",
