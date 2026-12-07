@@ -125,12 +125,19 @@ export function countriesInWords(codes: CountryCode[]): string {
   return listInWords(codes.map(countryName).sort((a, b) => a.localeCompare(b, 'en')));
 }
 
-/** A fact's regions by country, the countries in alphabetical order and each country's regions as the source lists them. */
+/**
+ * A fact's regions by country, the countries in alphabetical order and each country's regions as the source lists them.
+ * A country whose one region has the country's own name ("Germany" in Germany) has no regions listed, so it reads as
+ * the country alone, not "Germany: Germany".
+ */
 export function regionsByCountry(regions: { country: CountryCode; region: string }[]): { country: string; regions: string[] }[] {
   const by = new Map<string, string[]>();
   for (const r of regions) by.set(r.country, [...(by.get(r.country) ?? []), r.region]);
   return [...by.entries()]
-    .map(([code, names]) => ({ country: countryName(code), regions: names }))
+    .map(([code, names]) => {
+      const country = countryName(code);
+      return { country, regions: names.length === 1 && names[0] === country ? [] : names };
+    })
     .sort((a, b) => a.country.localeCompare(b.country, 'en'));
 }
 

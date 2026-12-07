@@ -306,7 +306,13 @@ function FactValue({ fact, nameOf }: { fact: Fact; nameOf: (id: string) => strin
         <ul className="tc-regions">
           {byCountry.map((c) => (
             <li key={c.country}>
-              <span className="tc-country">{c.country}:</span> {c.regions.join(', ')}
+              {c.regions.length ? (
+                <>
+                  <span className="tc-country">{c.country}:</span> {c.regions.join(', ')}
+                </>
+              ) : (
+                <span className="tc-country">{c.country}</span>
+              )}
             </li>
           ))}
         </ul>

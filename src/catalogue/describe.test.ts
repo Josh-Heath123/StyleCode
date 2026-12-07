@@ -49,6 +49,16 @@ describe('the catalogue in words', () => {
       { country: 'South Africa', regions: ['Johannesburg', 'Cape Town'] },
     ]);
     expect(regionsSummary(regions)).toBe('3 regions in 2 countries');
+    // A country whose one region has its own name reads as the country alone, not "Germany: Germany".
+    expect(
+      regionsByCountry([
+        { country: 'DE', region: 'Germany' },
+        { country: 'ZA', region: 'Johannesburg' },
+      ]),
+    ).toEqual([
+      { country: 'Germany', regions: [] },
+      { country: 'South Africa', regions: ['Johannesburg'] },
+    ]);
     expect(regionsSummary([{ country: 'IE' }])).toBe('1 region in 1 country');
   });
 
