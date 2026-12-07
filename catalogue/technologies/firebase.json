@@ -28,6 +28,11 @@
       "title": "Privacy and Security in Firebase",
       "publisher": "Firebase (Google)",
       "url": "https://firebase.google.com/support/privacy"
+    },
+    "dammam": {
+      "title": "Dammam region access",
+      "publisher": "Google",
+      "url": "https://cloud.google.com/docs/dammam-region-access"
     }
   },
   "facts": [
@@ -167,10 +172,6 @@
           "region": "me-central1 (Doha)"
         },
         {
-          "country": "SA",
-          "region": "me-central2 (Dammam)"
-        },
-        {
           "country": "IL",
           "region": "me-west1 (Tel Aviv)"
         },
@@ -227,9 +228,9 @@
           "region": "africa-south1 (Johannesburg)"
         }
       ],
-      "sources": ["firestore-locations"],
-      "note": "Cloud Firestore's regional locations. Multi-region locations in the US and in Europe (Belgium and the Netherlands) are also offered; Realtime Database has its own, shorter list.",
-      "checkedOn": "2026-11-26"
+      "sources": ["firestore-locations", "dammam"],
+      "note": "Cloud Firestore regional locations; US and Europe multi-regions are also offered. Dammam (me-central2) is left out, as for Google Cloud: only Saudi customers buying through Google’s reseller can use it, and Firestore’s pages state no exception.",
+      "checkedOn": "2026-12-07"
     },
     {
       "kind": "compliance",
