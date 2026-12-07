@@ -16,3 +16,4 @@ An ADR is **Proposed** until the user accepts it. Accepted ADRs aren't reopened 
 | [0008](0008-local-api-security.md) | The workspace API has the AI server's protections, plus file-safety rules | Accepted |
 | [0009](0009-data-protection.md) | OS disk encryption now; no app-level encryption yet | Accepted |
 | [0010](0010-technology-catalogue.md) | The technology catalogue: shipped, sourced, dated, read-only, with no client data | Proposed |
+| [0011](0011-rules-engine.md) | The rules engine: pure, one rule per constraint type, versioned, "can't tell" when a fact is missing | Proposed |

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { CATALOGUE_TODAY, useFixtureCatalogue } from './catalogueFixture';
 import { findByName, selected, snapshot } from './helpers';
+import { withConstraints } from './rolePlayed';
 
 /**
  * Automated checks (axe-core, WCAG 2.1 A and AA) on every part of the editor
@@ -278,6 +279,27 @@ test.describe('the workspace pages', () => {
     await page.goto('/#/technologies/harbour-cloud');
     await expect(page.getByText('Check again', { exact: true })).toBeVisible();
     await scan(page, 'A technology with a fact to check again');
+  });
+
+  test('the Architecture page: constraints, options opened to their reasons, and its dialogs', async ({ page }) => {
+    await page.clock.setFixedTime(CATALOGUE_TODAY);
+    const id = await withConstraints(page, 'karoo-freight');
+    await page.goto(`/#/c/${id}/e/en_1/architecture`);
+    const mobile = page.getByRole('list', { name: 'Options for mobile app' });
+    for (const name of [/^Native iOS/, /^React Native/]) await mobile.locator('summary', { hasText: name }).click();
+    await page
+      .getByRole('list', { name: 'Options for hosting' })
+      .locator('summary', { hasText: /^xneelo/ })
+      .click();
+    await expect(page.getByText('Its platforms don’t include Android.')).toBeVisible();
+    await scan(page, 'The Architecture page, options open');
+    await page.getByRole('button', { name: 'Change “Runs on Android”' }).click();
+    await expect(page.getByRole('dialog', { name: 'Change the constraint' })).toBeVisible();
+    await scan(page, 'The constraint dialog');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Delete “Works offline”' }).click();
+    await expect(page.getByRole('dialog', { name: 'Delete constraint' })).toBeVisible();
+    await scan(page, 'The delete constraint dialog');
   });
 });
 

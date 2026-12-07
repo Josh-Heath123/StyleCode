@@ -9,6 +9,8 @@ import {
   TRACKED_FIELDS,
   type CompanyFact,
   type CompanyWorkspace,
+  type Constraint,
+  type ConstraintChange,
   type Evidence,
   type FactQuote,
   type FileRef,
@@ -206,7 +208,26 @@ export function removeFindings(ws: CompanyWorkspace, findingIds: readonly string
         : fact,
     ]),
   );
-  return { ...ws, findings, relations, knowledge };
+  return { ...ws, findings, relations, knowledge, constraints: unlinkFindings(ws.constraints, gone, at) };
+}
+
+/**
+ * Unlinks deleted findings from every constraint, recording each change as StyleCode's (`by: null`), so the history
+ * says why a constraint lost a finding. Used when findings are deleted, with their session or on their own.
+ */
+export function unlinkFindings(
+  constraints: Record<string, Constraint>,
+  gone: ReadonlySet<string>,
+  at: Timestamp,
+): Record<string, Constraint> {
+  return Object.fromEntries(
+    Object.entries(constraints).map(([id, c]) => {
+      if (!c.findingIds.some((f) => gone.has(f))) return [id, c];
+      const to = c.findingIds.filter((f) => !gone.has(f));
+      const change: ConstraintChange = { field: 'findingIds', from: c.findingIds, to, by: null, at };
+      return [id, { ...c, findingIds: to, history: [...c.history, change], updatedAt: at }];
+    }),
+  );
 }
 
 /**
@@ -397,7 +418,7 @@ export function removeSession(ws: CompanyWorkspace, sessionId: string, at: Times
 
 /**
  * Deletes an engagement and everything in it: its findings and their links,
- * its sessions (as `removeSession` does), its design links and its files.
+ * its sessions (as `removeSession` does), its design links, its constraints and its files.
  * Company facts promoted from its findings stay, marked "source deleted"
  * (decision 4).
  */
@@ -426,6 +447,7 @@ export function removeEngagement(ws: CompanyWorkspace, engagementId: string, at:
     ...next,
     engagements: without(next.engagements, (_, id) => id === engagementId),
     designs: without(next.designs, (d) => d.engagementId === engagementId),
+    constraints: without(next.constraints, (c) => c.engagementId === engagementId),
     files: without(next.files, ownsFile),
   };
   return ok({ workspace, removedFindingIds: findingIds, keptFindingIds: [], factIds, removedFileIds });

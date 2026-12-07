@@ -119,7 +119,7 @@ const pendingAiFinding: Finding = {
 export function sampleWorkspace(): CompanyWorkspace {
   return structuredClone({
     format: 'stylecode-workspace',
-    version: 6,
+    version: 7,
     company: {
       id: 'co_bakery',
       name: 'Harbour Bakery',
@@ -240,5 +240,7 @@ export function sampleWorkspace(): CompanyWorkspace {
     relations: {
       re_1: { id: 're_1', type: 'influences', fromId: 'fd_peak', toId: 'fd_stock', createdBy: 'Sam Consultant', createdAt: T3 },
     },
+    constraints: {},
+    architectures: {},
   } satisfies CompanyWorkspace);
 }

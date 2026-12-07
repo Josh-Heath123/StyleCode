@@ -23,6 +23,21 @@ export type Part = (typeof PARTS)[number];
 /** The parts shown together under "Integrations" (decision 6). */
 export const INTEGRATION_PARTS: readonly Part[] = ['payments', 'accounting', 'messaging', 'email'];
 
+/**
+ * Parts that run as a service rather than as code the team builds: the place and compliance rules ask of these
+ * (Workspace Phase 5, decision 12), and a compliance constraint may name one of them.
+ */
+export const SERVICE_PARTS: readonly Part[] = [
+  'database',
+  'hosting',
+  'authentication',
+  'payments',
+  'accounting',
+  'messaging',
+  'email',
+  'data-reporting',
+];
+
 /** The kinds of fact (decision 7, with decision 27's place and compliance facts in place of a single country's). */
 export const FACT_KINDS = [
   'licence',
@@ -104,21 +119,24 @@ export type Compliance = (typeof COMPLIANCE)[number];
 
 /**
  * Licences, by SPDX id, or "proprietary". A fixed list so decision 12's licence constraint can name them; a licence
- * not here is added with the technology that needs it. `strongCopyleft` is for the "no strong copyleft" constraint.
+ * not here is added with the technology that needs it.
+ * - `openSource`: approved by the Open Source Initiative (opensource.org/licenses, read 7 December 2026), for "open
+ *   source only". SSPL-1.0 isn’t on that list.
+ * - `strongCopyleft`: for "no strong copyleft".
  */
 export const LICENCES = {
-  MIT: { strongCopyleft: false },
-  'Apache-2.0': { strongCopyleft: false },
-  'BSD-2-Clause': { strongCopyleft: false },
-  'BSD-3-Clause': { strongCopyleft: false },
-  PostgreSQL: { strongCopyleft: false },
-  'MPL-2.0': { strongCopyleft: false },
-  'LGPL-2.1-only': { strongCopyleft: false },
-  'LGPL-3.0-only': { strongCopyleft: false },
-  'GPL-2.0-only': { strongCopyleft: true },
-  'GPL-3.0-only': { strongCopyleft: true },
-  'AGPL-3.0-only': { strongCopyleft: true },
-  'SSPL-1.0': { strongCopyleft: true },
-  proprietary: { strongCopyleft: false },
+  MIT: { openSource: true, strongCopyleft: false },
+  'Apache-2.0': { openSource: true, strongCopyleft: false },
+  'BSD-2-Clause': { openSource: true, strongCopyleft: false },
+  'BSD-3-Clause': { openSource: true, strongCopyleft: false },
+  PostgreSQL: { openSource: true, strongCopyleft: false },
+  'MPL-2.0': { openSource: true, strongCopyleft: false },
+  'LGPL-2.1-only': { openSource: true, strongCopyleft: false },
+  'LGPL-3.0-only': { openSource: true, strongCopyleft: false },
+  'GPL-2.0-only': { openSource: true, strongCopyleft: true },
+  'GPL-3.0-only': { openSource: true, strongCopyleft: true },
+  'AGPL-3.0-only': { openSource: true, strongCopyleft: true },
+  'SSPL-1.0': { openSource: false, strongCopyleft: true },
+  proprietary: { openSource: false, strongCopyleft: false },
 } as const;
 export type Licence = keyof typeof LICENCES;

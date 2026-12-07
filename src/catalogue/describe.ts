@@ -62,7 +62,7 @@ export const KIND_LABEL: Record<FactKind, string> = {
 /** Facts about place or compliance, which carry the "not legal advice" line (decision 2). */
 export const LEGAL_KINDS: ReadonlySet<FactKind> = new Set(['regions', 'available-in', 'compliance']);
 
-const LANGUAGE: Record<Language, string> = {
+export const LANGUAGE: Record<Language, string> = {
   javascript: 'JavaScript',
   typescript: 'TypeScript',
   csharp: 'C#',
@@ -90,7 +90,7 @@ const RUNTIME: Record<Runtime, string> = {
   container: 'Containers',
 };
 
-const PLATFORM: Record<Platform, string> = {
+export const PLATFORM: Record<Platform, string> = {
   web: 'Web',
   android: 'Android',
   ios: 'iOS',
@@ -112,6 +112,32 @@ const regionNames = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'c
 /** A country's name in English, from its ISO code: "ZA" is South Africa. */
 export function countryName(code: CountryCode): string {
   return regionNames.of(code) ?? code;
+}
+
+/**
+ * Countries whose English name takes "the" in a sentence: "works in the Netherlands". Island groups whose name ends in
+ * "Islands" take it too, and are found by their name.
+ */
+const TAKES_THE = new Set([
+  'AE', // the United Arab Emirates
+  'BS', // the Bahamas
+  'CF', // the Central African Republic
+  'DO', // the Dominican Republic
+  'GB', // the United Kingdom
+  'GM', // the Gambia
+  'KM', // the Comoros
+  'MV', // the Maldives
+  'NL', // the Netherlands
+  'PH', // the Philippines
+  'SC', // the Seychelles
+  'US', // the United States
+  'VA', // the Vatican City
+]);
+
+/** A country's name as it reads in a sentence: "the Netherlands", "South Africa". */
+export function countryInText(code: CountryCode): string {
+  const name = countryName(code);
+  return TAKES_THE.has(code) || / Islands$/.test(name) ? `the ${name}` : name;
 }
 
 /** "a, b and c". */

@@ -5269,3 +5269,235 @@ a.ws-badge.is-knowledge {
 .ws-main .tc-value a {
   color: var(--you);
 }
+
+/* The Architecture page (Workspace Phase 5, decision 15): constraints, and what fits them by part. Nothing is the
+   AI's, so nothing is orange; each result is a word with an icon, never a colour alone (decision 23). */
+.ar-constraints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ar-constraint {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ar-constraint-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ar-constraint-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ar-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ws-badge.ar-assumption,
+.ws-badge.ar-standing-gone {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ar-findings,
+.ar-facts {
+  margin: 2px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ar-constraint .ws-help {
+  margin: 0;
+}
+
+.ar-options {
+  margin-top: 24px;
+}
+
+.ar-options > h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.ar-group-title {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+
+.ar-part {
+  margin-top: 14px;
+  max-width: 900px;
+}
+
+.ar-part-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.ar-part-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ar-option-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ar-option > details {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.ar-option > details[open] {
+  border-color: var(--line-strong);
+}
+
+.ar-option summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.ar-option summary:focus-visible {
+  outline: 2px solid var(--you);
+  outline-offset: 2px;
+}
+
+.ar-option-name {
+  font-weight: 600;
+}
+
+.ar-option-body {
+  padding: 4px 14px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ar-option-body > .ws-help {
+  margin: 8px 0 0;
+}
+
+.ar-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ar-verdict.is-fits {
+  color: var(--ok);
+}
+
+.ar-verdict.is-doesnt-fit {
+  color: var(--danger);
+}
+
+.ar-verdict.is-cant-tell {
+  color: var(--warn);
+}
+
+.ar-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ar-check {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ar-check:last-child {
+  border-bottom: 0;
+}
+
+.ar-check p {
+  margin: 0 0 4px;
+}
+
+.ar-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ar-check-constraint {
+  font-weight: 600;
+}
+
+.ar-facts {
+  margin: 4px 0 6px;
+  color: var(--text-subtle);
+}
+
+.ar-rule {
+  font-family: var(--font-code);
+  font-size: 12px;
+}
+
+.ws-main .ar-facts a,
+.ws-main .ar-option-body a {
+  color: var(--you);
+}
+
+.ar-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.ar-choices.is-column {
+  flex-direction: column;
+}
+
+.ar-chosen {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ar-chosen li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-4);
+}

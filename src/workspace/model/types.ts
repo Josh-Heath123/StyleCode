@@ -73,7 +73,11 @@ export type Provenance =
   | { kind: 'said-in-session' }
   | { kind: 'consultant' }
   | { kind: 'verified'; source: string; url: string | null; checkedOn: CalendarDate }
-  | { kind: 'calculated'; engine: string; engineVersion: string }
+  /**
+   * Version 7 adds the catalogue's version the result was calculated from (Workspace Phase 5, decision 14), or null
+   * for a result that used no catalogue.
+   */
+  | { kind: 'calculated'; engine: string; engineVersion: string; catalogueVersion: number | null }
   | { kind: 'ai-suggested' };
 export type ProvenanceKind = Provenance['kind'];
 export const PROVENANCE_KINDS: readonly ProvenanceKind[] = [
@@ -570,6 +574,92 @@ export interface ConsentRecord {
 }
 
 // ---------------------------------------------------------------------------
+// Technical constraints (Workspace Phase 5, decision 12)
+// ---------------------------------------------------------------------------
+
+/**
+ * What a constraint asks, from a fixed list of types (decision 12). Places are ISO 3166-1 alpha-2 codes and groups
+ * the catalogue's (`catalogue/groups`); technologies, languages, compliance and parts are the catalogue's vocabulary
+ * (`src/catalogue/vocabulary.ts`), as plain strings here so the model needs no catalogue to be read. Reading and
+ * saving check only their shape; adding or changing a constraint checks them against the catalogue (ADR-0010).
+ */
+export type ConstraintSpec =
+  /** Must run on these platforms: the web, Android, iOS. */
+  | { type: 'platforms'; platforms: ConstraintPlatform[] }
+  /** Front ends and mobile apps work offline. */
+  | { type: 'offline' }
+  /** Hosting and hosted services store data in one of these countries, or a country of these groups. */
+  | { type: 'data-stays-in'; countries: string[]; groups: string[] }
+  /** The business works in this country: hosted services and integrations must be offered there. */
+  | { type: 'works-in'; country: string }
+  /**
+   * Hosting and hosted services claim this compliance (decision 7's list); with `part`, only that part's options
+   * (one of the service parts) must.
+   */
+  | { type: 'compliance'; compliance: string; part?: string }
+  /** Open source only, or no strong copyleft licence. */
+  | { type: 'licence'; licence: 'open-source' | 'no-strong-copyleft' }
+  /** Services that can be self-hosted, or managed services only. */
+  | { type: 'hosting-model'; model: 'self-hosted' | 'managed' }
+  /** Front ends, mobile apps and back ends in one of the team's languages. */
+  | { type: 'team-languages'; languages: string[] }
+  /** The back end can work with this technology: an SDK in its language, or an HTTPS API. */
+  | { type: 'integrates-with'; technology: string }
+  /** This technology fills this part (an existing system, say). */
+  | { type: 'must-use'; technology: string; part: string }
+  /** This technology is not used, for any part. */
+  | { type: 'must-not-use'; technology: string }
+  /** A release in the last N months, counted back from the catalogue's date. */
+  | { type: 'supported'; months: number };
+export type ConstraintType = ConstraintSpec['type'];
+export const CONSTRAINT_TYPES: readonly ConstraintType[] = [
+  'platforms',
+  'offline',
+  'data-stays-in',
+  'works-in',
+  'compliance',
+  'licence',
+  'hosting-model',
+  'team-languages',
+  'integrates-with',
+  'must-use',
+  'must-not-use',
+  'supported',
+];
+export const CONSTRAINT_PLATFORMS = ['web', 'android', 'ios'] as const;
+export type ConstraintPlatform = (typeof CONSTRAINT_PLATFORMS)[number];
+
+/** The fields of a constraint whose changes are recorded. */
+export const CONSTRAINT_FIELDS = ['spec', 'findingIds'] as const;
+export type ConstraintField = (typeof CONSTRAINT_FIELDS)[number];
+
+/**
+ * One change to a constraint. `by` is the consultant, or null when StyleCode unlinked a finding because the finding
+ * was deleted (with its session, say). Replaying the history from the first value gives the current one.
+ */
+export type ConstraintChange = {
+  [F in ConstraintField]: { field: F; from: Constraint[F]; to: Constraint[F]; by: string | null; at: Timestamp };
+}[ConstraintField];
+
+/**
+ * A technical constraint of an engagement (decision 12), entered by the consultant, never made from a finding
+ * automatically. It rests on findings in its engagement's record, or on none: then it's the consultant's own.
+ */
+export interface Constraint {
+  id: string;
+  engagementId: string;
+  spec: ConstraintSpec;
+  /** Findings in its engagement's record, none waiting for review. Empty: the consultant's own, or its findings were deleted. */
+  findingIds: string[];
+  /** The first spec and findings, and who entered them. */
+  created: { spec: ConstraintSpec; findingIds: string[]; by: string };
+  /** Every change since, oldest first. */
+  history: ConstraintChange[];
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+// ---------------------------------------------------------------------------
 // The workspace
 // ---------------------------------------------------------------------------
 
@@ -581,8 +671,10 @@ export const WORKSPACE_FORMAT = 'stylecode-workspace';
  * 4: recordings, transcripts made from them, and the lines kept when a recording is deleted (Workspace Phase 3).
  * 5: why an AI run stopped part-way (Workspace Phase 3).
  * 6: the consent statement `aiDesign` (wording draft-2), and a company fact's engagement (Workspace Phase 4).
+ * 7: an engagement's technical constraints and kept architectures, and the catalogue's version in a calculated
+ *    provenance (Workspace Phase 5, decisions 12, 14 and 20).
  */
-export const WORKSPACE_VERSION = 6;
+export const WORKSPACE_VERSION = 7;
 
 /** One company and everything that belongs to it. */
 export interface CompanyWorkspace {
@@ -601,6 +693,13 @@ export interface CompanyWorkspace {
   files: Record<string, FileRef>;
   findings: Record<string, Finding>;
   relations: Record<string, FindingRelation>;
+  /** Version 7. */
+  constraints: Record<string, Constraint>;
+  /**
+   * Version 7: the architectures an engagement keeps (decision 19). Their shape comes with Workspace Phase 5's Slice C;
+   * until then the map is always empty, and the validator refuses an entry.
+   */
+  architectures: Record<string, never>;
 }
 
 /** The entity maps of a workspace, by name. */
@@ -617,5 +716,7 @@ export const ENTITY_MAPS = [
   'files',
   'findings',
   'relations',
+  'constraints',
+  'architectures',
 ] as const;
 export type EntityMap = (typeof ENTITY_MAPS)[number];

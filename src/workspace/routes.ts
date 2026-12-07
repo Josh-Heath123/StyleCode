@@ -9,6 +9,7 @@ import { isValidId } from '../model/ids.ts';
  *   #/c/<company>/e/<engagement>        an engagement
  *   #/c/<company>/e/<engagement>/record   its record of findings
  *   #/c/<company>/e/<engagement>/record/f/<finding>   the record, at one finding (Phase 4, decision 11)
+ *   #/c/<company>/e/<engagement>/architecture   its constraints and options (Workspace Phase 5, decision 15)
  *   #/c/<company>/e/<engagement>/s/<session>   a session
  *   #/c/<company>/e/<engagement>/s/<session>/p/<passage>   a session, at a quoted segment or note
  *   #/c/<company>/e/<engagement>/s/<session>/consent   its consent form
@@ -24,6 +25,7 @@ export type Route =
   | { page: 'company'; companyId: string }
   | { page: 'engagement'; companyId: string; engagementId: string }
   | { page: 'record'; companyId: string; engagementId: string; findingId?: string }
+  | { page: 'architecture'; companyId: string; engagementId: string }
   | { page: 'session'; companyId: string; engagementId: string; sessionId: string; passageId?: string }
   | { page: 'consent'; companyId: string; engagementId: string; sessionId: string }
   | { page: 'design'; companyId: string; engagementId: string; designId: string; layerId?: string }
@@ -49,6 +51,9 @@ export function parseRoute(hash: string): Route {
   if (e === undefined) return { page: 'company', companyId };
   if (e !== 'e' || !isValidId(engagementId)) return { page: 'clients' };
   if (s === undefined) return { page: 'engagement', companyId, engagementId };
+  if (s === 'architecture') {
+    return sessionId === undefined ? { page: 'architecture', companyId, engagementId } : { page: 'clients' };
+  }
   if (s === 'record') {
     if (sessionId === undefined) return { page: 'record', companyId, engagementId };
     if (sessionId === 'f' && isValidId(sub) && passageId === undefined)
@@ -79,6 +84,8 @@ export function routeHref(route: Route): string {
       return `#/c/${route.companyId}/e/${route.engagementId}`;
     case 'record':
       return `#/c/${route.companyId}/e/${route.engagementId}/record${route.findingId ? `/f/${route.findingId}` : ''}`;
+    case 'architecture':
+      return `#/c/${route.companyId}/e/${route.engagementId}/architecture`;
     case 'session':
       return `#/c/${route.companyId}/e/${route.engagementId}/s/${route.sessionId}${route.passageId ? `/p/${route.passageId}` : ''}`;
     case 'consent':

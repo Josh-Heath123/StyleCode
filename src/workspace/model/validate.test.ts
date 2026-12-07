@@ -43,6 +43,16 @@ function withFactAndFile(): CompanyWorkspace {
     addedBy: 'Sam',
     addedAt: T0,
   };
+  ws.constraints.cn_1 = {
+    id: 'cn_1',
+    engagementId: 'en_1',
+    spec: { type: 'offline' },
+    findingIds: ['fd_peak'],
+    created: { spec: { type: 'offline' }, findingIds: ['fd_peak'], by: 'Sam Consultant' },
+    history: [],
+    createdAt: T3,
+    updatedAt: T3,
+  };
   return ws;
 }
 
@@ -50,7 +60,7 @@ describe('loading', () => {
   it('refuses data that is not a workspace, or from a newer version', () => {
     expect(parseWorkspace(null).ok).toBe(false);
     expect(parseWorkspace({ format: 'stylecode', version: 1 }).ok).toBe(false);
-    const newer = parseWorkspace({ ...sampleWorkspace(), version: 7 });
+    const newer = parseWorkspace({ ...sampleWorkspace(), version: 8 });
     expect(newer.ok).toBe(false);
     if (!newer.ok) expect(newer.error).toMatch(/newer version/);
   });
@@ -97,6 +107,8 @@ describe('loading', () => {
       const ws = withFactAndFile();
       const entries = ws[map] as Record<string, unknown>;
       for (const id of Object.keys(entries)) entries[id] = { id };
+      // Version 7 keeps no architecture yet (Slice C), so that map's damaged entry is one that's there at all.
+      if (map === 'architectures') entries.ar_1 = { id: 'ar_1' };
       const parsed = parseWorkspace(ws);
       expect(parsed.ok && parsed.access).toBe('read-only');
     }
@@ -174,7 +186,7 @@ describe('rule: only the consultant confirms a finding', () => {
 
   it('keeps the AI from supplying verified or calculated information', () => {
     const ws = sampleWorkspace();
-    ws.findings.fd_risk.provenance = { kind: 'calculated', engine: 'cost', engineVersion: '1' };
+    ws.findings.fd_risk.provenance = { kind: 'calculated', engine: 'cost', engineVersion: '1', catalogueVersion: null };
     expect(codes(ws)).toEqual(['finding.aiProvenance']);
   });
 

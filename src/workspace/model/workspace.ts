@@ -25,6 +25,8 @@ export const ID_PREFIX = {
   files: 'fi',
   findings: 'fd',
   relations: 're',
+  constraints: 'cn',
+  architectures: 'ar',
 } as const;
 
 /** A new, empty workspace for a company. */
@@ -58,6 +60,8 @@ export function createWorkspace(
     files: {},
     findings: {},
     relations: {},
+    constraints: {},
+    architectures: {},
   };
 }
 
@@ -194,6 +198,7 @@ function migrate(raw: Record<string, unknown>, timeZone: string): Record<string,
     ws = { ...ws, version: 5, sessions: mapRecord(ws.sessions, (s) => ('aiStop' in s ? s : { ...s, aiStop: null })) };
   }
   if (ws.version === 5) ws = toVersion6(ws);
+  if (ws.version === 6) ws = toVersion7(ws);
   return ws;
 }
 
@@ -233,6 +238,27 @@ function toVersion6(ws: Record<string, unknown>): Record<string, unknown> {
       const engagementId = engagementOf(findings, source.findingId) ?? (fromSessions.length === 1 ? fromSessions[0] : null);
       return { ...fact, source: { ...source, engagementId } };
     }),
+  };
+}
+
+/**
+ * Version 7 (Workspace Phase 5, decisions 12, 14 and 20): an engagement's constraints and kept architectures, both
+ * empty, since there were none before; and a calculated provenance's `catalogueVersion`, null, since no earlier
+ * result used the catalogue. A finding or company fact is the only place a provenance is kept.
+ */
+function toVersion7(ws: Record<string, unknown>): Record<string, unknown> {
+  const withCatalogue = (item: Record<string, unknown>) => {
+    const p = item.provenance as Record<string, unknown> | null | undefined;
+    if (!p || typeof p !== 'object' || p.kind !== 'calculated' || 'catalogueVersion' in p) return item;
+    return { ...item, provenance: { ...p, catalogueVersion: null } };
+  };
+  return {
+    ...ws,
+    version: 7,
+    findings: mapRecord(ws.findings, withCatalogue),
+    knowledge: mapRecord(ws.knowledge, withCatalogue),
+    constraints: 'constraints' in ws ? ws.constraints : {},
+    architectures: 'architectures' in ws ? ws.architectures : {},
   };
 }
 

@@ -175,7 +175,7 @@ describe('migrating version 5', () => {
     const parsed = parseWorkspace(version5(ws));
     expect(parsed.ok && parsed.access).toBe('editable');
     if (!parsed.ok) return;
-    expect(parsed.workspace.version).toBe(6);
+    expect(parsed.workspace.version).toBe(7);
     expect(parsed.workspace.consents.cr_1.told.aiDesign).toBe(false);
     expect(parsed.workspace.consents.cr_1.wordingVersion).toBe('draft-1');
     expect(parsed.workspace.consents.cr_1.amendments).toEqual(ws.consents.cr_1.amendments);
