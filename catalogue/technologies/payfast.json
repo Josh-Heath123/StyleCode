@@ -28,6 +28,11 @@
       "title": "Merchant FAQs | Payfast by Network",
       "publisher": "Payfast",
       "url": "https://payfast.io/faq/merchant-faqs/"
+    },
+    "notfromsa": {
+      "title": "I'm not from South Africa. Can I receive payments using Payfast?",
+      "publisher": "Payfast",
+      "url": "https://support.payfast.help/portal/en/kb/articles/i-m-not-from-south-africa-can-i-receive-payments-using-payfast-20-9-2022"
     }
   },
   "facts": [
@@ -36,9 +41,9 @@
       "value": {
         "countries": ["ZA"]
       },
-      "sources": ["faq"],
-      "checkedOn": "2026-11-26",
-      "note": "The FAQ says Payfast is for South African businesses and caters specifically to the South African market."
+      "sources": ["faq", "notfromsa"],
+      "checkedOn": "2026-12-07",
+      "note": "The FAQ says Payfast caters specifically to the South African market, and its knowledge base that payouts need a South African bank account."
     },
     {
       "kind": "sdks",
