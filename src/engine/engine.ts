@@ -260,11 +260,10 @@ export function unknownNames(spec: ConstraintSpec, catalogue: Catalogue): string
  * Applies one constraint's rule to one technology in one part, or null when the rule doesn't apply there. Where the
  * rule applies and the constraint names something the catalogue doesn't have, it can't tell.
  */
-function apply(spec: ConstraintSpec, tech: Technology, part: Part, ctx: Context): Partial_ | null {
+function apply(spec: ConstraintSpec, unknown: readonly string[], tech: Technology, part: Part, ctx: Context): Partial_ | null {
   const result = applyRule(spec, tech, part, ctx);
   if (!result) return null;
-  const unknown = unknownNames(spec, ctx.catalogue);
-  return unknown.length ? check('cant-tell', { unknown }) : result;
+  return unknown.length ? check('cant-tell', { unknown: [...unknown] }) : result;
 }
 
 function applyRule(spec: ConstraintSpec, tech: Technology, part: Part, ctx: Context): Partial_ | null {
@@ -440,6 +439,8 @@ export function orderConstraints(constraints: readonly EngineConstraint[]): Engi
  */
 export function evaluate(catalogue: Catalogue, constraints: readonly EngineConstraint[]): Evaluation {
   const ordered = orderConstraints(constraints);
+  // What each constraint names that the catalogue doesn't have, worked out once.
+  const unknown = new Map(ordered.map((c) => [c.id, unknownNames(c.spec, catalogue)]));
   const ctx: Context = {
     catalogue,
     models: new Set(ordered.flatMap((c) => (c.spec.type === 'hosting-model' ? [c.spec.model] : []))),
@@ -451,7 +452,7 @@ export function evaluate(catalogue: Catalogue, constraints: readonly EngineConst
       .map((tech): OptionResult => {
         const checks: Check[] = [];
         for (const c of ordered) {
-          const result = apply(c.spec, tech, part, ctx);
+          const result = apply(c.spec, unknown.get(c.id) ?? [], tech, part, ctx);
           if (result) checks.push({ constraintId: c.id, rule: RULE_OF[c.spec.type], ...result });
         }
         return { technology: tech.id, verdict: worst(checks.map((c) => c.verdict)), checks };
