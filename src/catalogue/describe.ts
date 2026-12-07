@@ -62,7 +62,7 @@ export const KIND_LABEL: Record<FactKind, string> = {
 /** Facts about place or compliance, which carry the "not legal advice" line (decision 2). */
 export const LEGAL_KINDS: ReadonlySet<FactKind> = new Set(['regions', 'available-in', 'compliance']);
 
-const LANGUAGE: Record<Language, string> = {
+export const LANGUAGE: Record<Language, string> = {
   javascript: 'JavaScript',
   typescript: 'TypeScript',
   csharp: 'C#',
@@ -90,7 +90,7 @@ const RUNTIME: Record<Runtime, string> = {
   container: 'Containers',
 };
 
-const PLATFORM: Record<Platform, string> = {
+export const PLATFORM: Record<Platform, string> = {
   web: 'Web',
   android: 'Android',
   ios: 'iOS',

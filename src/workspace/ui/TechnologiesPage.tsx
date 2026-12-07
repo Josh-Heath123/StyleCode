@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   COMPLIANCE_LABEL,
   KIND_LABEL,
@@ -14,6 +14,7 @@ import { dueFacts, isDue } from '../../catalogue/due';
 import type { Catalogue, Fact, Technology } from '../../catalogue/types';
 import { PARTS, type Part } from '../../catalogue/vocabulary';
 import { today } from '../time';
+import { SourceLinks, useCatalogue } from './catalogue';
 import { count, formatDay, Page, WorkspaceHeader } from './chrome';
 
 /**
@@ -22,22 +23,6 @@ import { count, formatDay, Page, WorkspaceHeader } from './chrome';
  * with their sources and the day they were read. A fact read more than 12 months ago shows "check again", worked out
  * on this computer's clock. Nothing here is AI's, and nothing here is a client's.
  */
-
-/** The catalogue, loaded when the page opens: it is built from `catalogue/` and checked at build time. */
-function useCatalogue(): { catalogue: Catalogue | null; error: string | null } {
-  const [state, setState] = useState<{ catalogue: Catalogue | null; error: string | null }>({ catalogue: null, error: null });
-  useEffect(() => {
-    let alive = true;
-    import('virtual:stylecode-catalogue').then(
-      (module) => alive && setState({ catalogue: module.default, error: null }),
-      (failure: Error) => alive && setState({ catalogue: null, error: failure.message }),
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
-}
 
 export function TechnologiesPage({ technologyId }: { technologyId: string | null }) {
   const { catalogue, error } = useCatalogue();
@@ -252,21 +237,8 @@ function FactCard({
         <p className="ws-help tc-legal">Not legal advice: this is what the source said on the day it was read.</p>
       )}
       <p className="tc-source">
-        Checked against{' '}
-        {fact.sources.map((key, i) => {
-          const source = technology.sources[key];
-          return (
-            <span key={key}>
-              {i > 0 && (i === fact.sources.length - 1 ? ' and ' : ', ')}
-              <a href={source.url} target="_blank" rel="noopener noreferrer">
-                {source.title}
-                <span className="visually-hidden"> (opens in a new tab)</span>
-              </a>{' '}
-              ({source.publisher})
-            </span>
-          );
-        })}{' '}
-        on {formatDay(fact.checkedOn)}.{due && <> That was more than 12 months ago, so it may have changed: check it again.</>}
+        Checked against <SourceLinks technology={technology} fact={fact} /> on {formatDay(fact.checkedOn)}.
+        {due && <> That was more than 12 months ago, so it may have changed: check it again.</>}
       </p>
     </li>
   );
