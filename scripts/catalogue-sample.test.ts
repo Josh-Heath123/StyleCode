@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Catalogue, Fact, Technology } from '../src/catalogue/types.ts';
-import { PLACE_KINDS, draw, sampleFacts, sampleTable, seeded } from './catalogue-sample.ts';
+import { PLACE_KINDS, draw, sampleFacts, sampleTable, seeded, tableCell } from './catalogue-sample.ts';
 
 const source = { title: 'Docs', publisher: 'Vendor', url: 'https://example.org/docs' };
 const fact = (kind: Fact['kind'], value: unknown): Fact => ({ kind, value, sources: ['docs'], checkedOn: '2026-11-26' }) as Fact;
@@ -74,5 +74,11 @@ describe('the catalogue sample', () => {
     expect(table).toContain('Seed 5, catalogue version 1 of 2026-11-26: 4 facts, 2 of them place or compliance.');
     expect(table.split('\n').filter((l) => l.startsWith('| ') && /^\| \d/.test(l))).toHaveLength(4);
     expect(table).toContain('https://example.org/docs');
+  });
+
+  it('escapes each backslash, then each pipe, in a table cell', () => {
+    expect(tableCell('a|b')).toBe(String.raw`a\|b`);
+    expect(tableCell(String.raw`a\|b`)).toBe(String.raw`a\\\|b`);
+    expect(tableCell('plain')).toBe('plain');
   });
 });

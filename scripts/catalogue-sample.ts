@@ -53,9 +53,13 @@ export function sampleFacts(catalogue: Catalogue, seed: number, count: number, p
   return [...places, ...rest];
 }
 
+/** Text for a Markdown table cell: each backslash escaped first, then each pipe, so neither ends the cell. */
+export function tableCell(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+}
+
 /** The sample as a Markdown table, each fact with its value as stored and its sources' URLs. */
 export function sampleTable(catalogue: Catalogue, seed: number, drawn: readonly Drawn[]): string {
-  const cell = (s: string) => s.replace(/\|/g, '\\|');
   const lines = [
     `Seed ${seed}, catalogue version ${catalogue.version} of ${catalogue.date}: ${drawn.length} facts, ${
       drawn.filter((d) => PLACE_KINDS.has(d.fact.kind)).length
@@ -67,7 +71,7 @@ export function sampleTable(catalogue: Catalogue, seed: number, drawn: readonly 
   drawn.forEach(({ tech, fact }, i) => {
     const urls = fact.sources.map((key) => tech.sources[key].url).join('<br>');
     lines.push(
-      `| ${i + 1} | ${tech.id} | ${fact.kind} | \`${cell(JSON.stringify(fact.value))}\` | ${fact.checkedOn} | ${urls} |`,
+      `| ${i + 1} | ${tech.id} | ${fact.kind} | \`${tableCell(JSON.stringify(fact.value))}\` | ${fact.checkedOn} | ${urls} |`,
     );
   });
   return lines.join('\n');
